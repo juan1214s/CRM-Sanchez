@@ -65,6 +65,7 @@ export const routes: Routes = [
       {
         path: 'webhooks',
         title: 'Webhooks · CRM Sánchez',
+        canActivate: [requireAdmin],
         loadComponent: () => import('./features/webhooks/webhooks-page').then((m) => m.WebhooksPage),
       },
       {

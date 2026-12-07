@@ -31,7 +31,7 @@ El dashboard se construye por partes. Cada parte termina con `npm run verify` en
 - API keys (solo admin): crear con nombre y permiso de solo lectura, key que se muestra una vez, revocar con confirmación.
 - `OneTimeSecret`: una sola pieza para los tres secretos, con copiar al portapapeles.
 - Se retiró la página "en construcción": ya no queda ninguna sección sin hacer.
-- Pendiente en la API: exigir admin en las rutas de webhooks (ver [`seguridad.md`](seguridad.md)).
+- Webhooks pasó a ser solo de admin, en la API (rama `feature/webhooks-solo-admin`) y en el front (ver [`seguridad.md`](seguridad.md)).
 
 ## Parte 5. Cierre
 

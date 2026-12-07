@@ -4,7 +4,11 @@ import { Observable } from 'rxjs';
 import { toQueryParams } from '../api/paging';
 import { CreatedWebhookSubscription, DeliveryStatus, WebhookDelivery, WebhookSubscription } from '../api/webhook-types';
 
-/** Fachada de /api/webhooks: suscripciones y entregas. */
+/**
+ * Fachada de /api/webhooks: suscripciones y entregas. La API exige sesión de un admin
+ * (una suscripción decide a qué URL salen los datos de los clientes) y responde 403 a un
+ * member o a una API key.
+ */
 @Injectable({ providedIn: 'root' })
 export class WebhooksApi {
   private readonly http = inject(HttpClient);

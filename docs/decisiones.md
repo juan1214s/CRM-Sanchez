@@ -230,11 +230,13 @@ Registro de las decisiones que no son obvias leyendo el código: qué elegí, qu
 
 ---
 
-## Webhooks visibles para todos, como en la API
+## Webhooks solo para admin, primero en la API
 
-**Decisión.** La sección Webhooks no tiene `requireAdmin`, porque la API la permite a cualquier sesión.
+**Decisión.** Webhooks es una sección de admin, como Equipo y API keys: no aparece en la barra de un member y la ruta tiene `requireAdmin`.
 
-**Por qué.** Esconder la pantalla no protege nada: las rutas siguen abiertas para un member o una API key. El arreglo correcto es exigir admin en la API (pendiente, ver [`seguridad.md`](seguridad.md)), y entonces sí poner el guard aquí.
+**Por qué.** Una suscripción decide a qué URL salen los datos de los clientes. Al construir esta pantalla se vio que la API dejaba hacerlo a cualquier sesión y a cualquier API key. Se arregló primero en la API (`RequireAdmin()` en el grupo `/api/webhooks`), y solo entonces se puso el guard aquí.
+
+**Trampa evitada.** Poner el guard en el front sin cambiar la API habría escondido la pantalla y dejado las rutas abiertas: parecería protegido sin estarlo.
 
 ---
 

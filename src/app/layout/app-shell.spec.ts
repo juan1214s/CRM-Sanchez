@@ -31,7 +31,7 @@ describe('AppShell', () => {
 
   it('un member no ve Equipo ni API keys', async () => {
     const el = await render('member');
-    expect(navLabels(el)).toEqual(['Clientes', 'Tareas', 'Órdenes', 'Webhooks']);
+    expect(navLabels(el)).toEqual(['Clientes', 'Tareas', 'Órdenes']);
   });
 
   it('muestra la empresa y las iniciales del usuario', async () => {

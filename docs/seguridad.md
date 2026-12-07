@@ -68,9 +68,9 @@ Además:
 - `frame-ancestors 'none'`: nadie puede meter el CRM en un iframe para engañar clics.
 - `form-action 'self'` y `base-uri 'self'`: un `<form>` o un `<base>` inyectado no puede mandar datos a otro sitio.
 
-## Pendiente en la API
+## Arreglado en la API: webhooks solo para admin
 
-- **Webhooks sin restricción de rol.** Las rutas `/api/webhooks/*` aceptan a cualquier usuario con sesión y a cualquier API key que no sea de solo lectura. Un `member`, o una key filtrada de la tienda, puede suscribir una URL propia a `*` y recibir los datos de cada cliente nuevo. Equipo y API keys ya exigen admin; webhooks debería también (`RequireAdmin()` en el grupo). Mientras tanto, el front muestra Webhooks a todos porque la API lo permite: esconderlo daría una falsa sensación de protección.
+Las rutas `/api/webhooks/*` aceptaban a cualquier usuario con sesión y a cualquier API key de lectura y escritura. Un `member`, o una key filtrada de la tienda, podía suscribir una URL propia a `*` y recibir los datos de cada cliente nuevo. La API ahora exige la sesión de un admin (rama `feature/webhooks-solo-admin` del backend) y responde 403 al resto. El front muestra Webhooks solo a los admin y la protege con `requireAdmin`, igual que Equipo y API keys.
 
 ## Fuera del alcance del front
 

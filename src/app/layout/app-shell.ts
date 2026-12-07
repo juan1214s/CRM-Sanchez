@@ -13,7 +13,7 @@ const NAV: NavItem[] = [
   { label: 'Clientes', path: '/clientes' },
   { label: 'Tareas', path: '/tareas' },
   { label: 'Órdenes', path: '/ordenes' },
-  { label: 'Webhooks', path: '/webhooks' },
+  { label: 'Webhooks', path: '/webhooks', adminOnly: true },
   { label: 'Equipo', path: '/equipo', adminOnly: true },
   { label: 'API keys', path: '/claves-api', adminOnly: true },
 ];
