@@ -1,0 +1,90 @@
+<div class="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-5 py-8 sm:px-10">
+  <div>
+    <h1 class="font-display text-[34px] font-semibold tracking-tight">Órdenes</h1>
+    <p class="mt-1 text-sm text-muted">Las compras que tu tienda registra en el CRM.</p>
+  </div>
+
+  <div role="group" aria-label="Estado" class="flex flex-wrap gap-1.5">
+    <button
+      type="button"
+      class="h-[34px] cursor-pointer rounded-full border px-3.5 text-[13px] font-semibold"
+      [class]="!statusFilter() ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface text-ink hover:bg-sand'"
+      [attr.aria-pressed]="!statusFilter()"
+      (click)="pickStatus(null)"
+    >
+      Todas
+    </button>
+    @for (s of statuses; track s) {
+      <button
+        type="button"
+        class="h-[34px] cursor-pointer rounded-full border px-3.5 text-[13px] font-semibold"
+        [class]="statusFilter() === s ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface text-ink hover:bg-sand'"
+        [attr.aria-pressed]="statusFilter() === s"
+        (click)="pickStatus(s)"
+      >
+        {{ label[s] }}
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <app-alert>
+      {{ error() }}
+      <button type="button" class="ml-2 cursor-pointer font-semibold underline" (click)="orders.reload()">Reintentar</button>
+    </app-alert>
+  }
+
+  <section class="overflow-x-auto rounded-[20px] border border-line bg-surface" [attr.aria-busy]="orders.isLoading()">
+    <table class="w-full min-w-[640px] text-left text-sm">
+      <caption class="sr-only">Órdenes{{ statusFilter() ? ' ' + label[statusFilter()!].toLowerCase() + 's' : '' }}</caption>
+      <thead class="border-b border-line text-xs text-muted">
+        <tr>
+          <th scope="col" class="px-5 py-3 font-medium">Orden</th>
+          <th scope="col" class="px-5 py-3 font-medium">Cliente</th>
+          <th scope="col" class="px-5 py-3 font-medium">Fecha</th>
+          <th scope="col" class="px-5 py-3 font-medium">Estado</th>
+          <th scope="col" class="px-5 py-3 text-right font-medium">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (orders.hasValue()) {
+          @for (o of orders.value().items; track o.id) {
+            <tr class="border-t border-line first:border-t-0 hover:bg-ground">
+              <td class="px-5 py-3 font-medium">
+                <a [routerLink]="['/ordenes', o.id]" class="text-ink hover:underline">{{ o.externalId }}</a>
+              </td>
+              <td class="px-5 py-3"><app-customer-link [customerId]="o.customerId" /></td>
+              <td class="px-5 py-3 text-soft">{{ o.placedAt | date: 'd MMM y' }}</td>
+              <td class="px-5 py-3">
+                <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" [class]="tone[o.status]">{{ label[o.status] }}</span>
+              </td>
+              <td class="px-5 py-3 text-right">{{ o.total | money: o.currency }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="px-5 py-10 text-center text-muted">
+                {{ statusFilter() ? 'No hay órdenes en este estado.' : 'Todavía no hay órdenes. Llegan cuando tu tienda las envía con su API key.' }}
+              </td>
+            </tr>
+          }
+        } @else if (orders.isLoading()) {
+          <tr>
+            <td colspan="5" class="px-5 py-10 text-center text-muted">Cargando…</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  @if (orders.hasValue() && orders.value().total > 0) {
+    <nav aria-label="Páginas" class="flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted">
+      <span>Página {{ currentPage() }} de {{ pages() }} · {{ orders.value().total }} {{ orders.value().total === 1 ? 'orden' : 'órdenes' }}</span>
+      <div class="flex gap-2">
+        <button appButton variant="quiet" type="button" class="!h-[38px]" [disabled]="currentPage() <= 1" (click)="goToPage(currentPage() - 1)">Anterior</button>
+        <button appButton variant="secondary" type="button" class="!h-[38px]" [disabled]="currentPage() >= pages()" (click)="goToPage(currentPage() + 1)">
+          Siguiente
+        </button>
+      </div>
+    </nav>
+  }
+</div>

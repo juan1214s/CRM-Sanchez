@@ -1,0 +1,137 @@
+<div class="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-5 py-8 sm:px-10">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="font-display text-[34px] font-semibold tracking-tight">Tareas</h1>
+      <p class="mt-1 text-sm text-muted">Lo que el equipo tiene pendiente con cada cliente.</p>
+    </div>
+    <button appButton type="button" [attr.aria-expanded]="creating()" (click)="creating.set(!creating())">
+      {{ creating() ? 'Cerrar' : 'Nueva tarea' }}
+    </button>
+  </div>
+
+  @if (creating()) {
+    <app-new-task-form (created)="created()" />
+  }
+
+  <div role="group" aria-label="Vista" class="flex self-start rounded-full bg-sand p-1">
+    <button
+      type="button"
+      class="h-[34px] cursor-pointer rounded-full px-4 text-[13px] font-semibold text-ink"
+      [class.bg-surface]="!showDone()"
+      [attr.aria-pressed]="!showDone()"
+      (click)="show('pendientes')"
+    >
+      Pendientes
+      @if (!showDone() && openTotal() !== null) {
+        <span class="ml-1 text-muted">{{ openTotal() }}</span>
+      }
+    </button>
+    <button
+      type="button"
+      class="h-[34px] cursor-pointer rounded-full px-4 text-[13px] font-semibold text-ink"
+      [class.bg-surface]="showDone()"
+      [attr.aria-pressed]="showDone()"
+      (click)="show('hechas')"
+    >
+      Hechas
+    </button>
+  </div>
+
+  @if (error()) {
+    <app-alert>{{ error() }}</app-alert>
+  }
+  @if (loadError()) {
+    <app-alert>{{ loadError() }}</app-alert>
+  }
+
+  @if (!showDone()) {
+    @for (group of groups(); track group.id) {
+      <section class="rounded-[20px] border border-line bg-surface p-5" [attr.aria-labelledby]="'grupo-' + group.id">
+        <h2 [id]="'grupo-' + group.id" class="mb-3 flex items-baseline gap-2 font-display text-lg font-semibold">
+          <span [class.text-danger]="group.id === 'overdue'">{{ group.label }}</span>
+          <span class="text-sm font-normal text-muted">{{ group.tasks.length }}</span>
+        </h2>
+        <ul class="flex flex-col divide-y divide-line">
+          @for (task of group.tasks; track task.id) {
+            <li class="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+              <input
+                type="checkbox"
+                class="mt-0.5 size-5 shrink-0 accent-ok"
+                [attr.aria-label]="'Completar: ' + task.title"
+                (change)="complete(task)"
+              />
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium break-words">{{ task.title }}</p>
+                <p class="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted">
+                  <app-customer-link [customerId]="task.customerId" />
+                  @if (task.assignedTo) {
+                    <span>· {{ task.assignedTo }}</span>
+                  }
+                </p>
+              </div>
+              @if (task.dueAt) {
+                <time class="shrink-0 text-xs" [class]="group.id === 'overdue' ? 'font-semibold text-danger' : 'text-soft'" [attr.datetime]="task.dueAt">
+                  {{ task.dueAt | date: (group.id === 'today' ? 'h:mm a' : 'd MMM, h:mm a') }}
+                </time>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      @if (open.isLoading()) {
+        <div class="h-40 animate-pulse rounded-[20px] border border-line bg-surface" aria-hidden="true"></div>
+      } @else if (!loadError()) {
+        <div class="rounded-[20px] border border-dashed border-line-strong p-10 text-center">
+          <p class="font-display text-xl font-semibold">No hay nada pendiente</p>
+          <p class="mt-1 text-sm text-muted">Crea una tarea aquí o desde la ficha de un cliente.</p>
+        </div>
+      }
+    }
+    @if (hasMoreOpen()) {
+      <button appButton variant="secondary" type="button" class="self-center" [disabled]="open.isLoading()" (click)="openPage.set(openPage() + 1)">
+        {{ open.isLoading() ? 'Cargando…' : 'Cargar más' }}
+      </button>
+    }
+  } @else {
+    <section class="rounded-[20px] border border-line bg-surface p-5" aria-label="Tareas hechas">
+      @if (done.hasValue()) {
+        <ul class="flex flex-col divide-y divide-line">
+          @for (task of done.value().items; track task.id) {
+            <li class="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+              <div class="min-w-0">
+                <p class="text-sm break-words text-soft line-through">{{ task.title }}</p>
+                <p class="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted">
+                  <app-customer-link [customerId]="task.customerId" />
+                  @if (task.assignedTo) {
+                    <span>· {{ task.assignedTo }}</span>
+                  }
+                </p>
+              </div>
+              <span class="shrink-0 text-xs text-muted">Hecha el {{ task.completedAt | date: 'd MMM y' }}</span>
+            </li>
+          } @empty {
+            <li class="text-sm text-muted">Todavía no hay tareas hechas.</li>
+          }
+        </ul>
+        @if (donePages() > 1) {
+          <nav aria-label="Páginas" class="mt-4 flex items-center justify-between text-[13px] text-muted">
+            <span>Página {{ donePage() }} de {{ donePages() }}</span>
+            <div class="flex gap-2">
+              <button appButton variant="quiet" type="button" class="!h-9" [disabled]="donePage() <= 1" (click)="goToDonePage(donePage() - 1)">Anterior</button>
+              <button appButton variant="secondary" type="button" class="!h-9" [disabled]="donePage() >= donePages()" (click)="goToDonePage(donePage() + 1)">
+                Siguiente
+              </button>
+            </div>
+          </nav>
+        }
+      } @else if (done.isLoading()) {
+        <p class="text-sm text-muted">Cargando…</p>
+      }
+    </section>
+  }
+
+  <p class="text-xs text-muted">
+    ¿Buscas las tareas de un cliente? Están en su <a routerLink="/clientes" class="text-accent">ficha</a>.
+  </p>
+</div>

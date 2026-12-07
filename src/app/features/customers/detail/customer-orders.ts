@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { pageCount } from '../../../core/api/paging';
 import { CustomersApi } from '../../../core/data/customers-api';
 import { ORDER_STATUS_LABEL, ORDER_STATUS_TONE } from '../../../shared/format/labels';
@@ -11,7 +12,7 @@ import { AppButton } from '../../../shared/ui/button';
 @Component({
   selector: 'app-customer-orders',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, MoneyPipe, AppButton],
+  imports: [DatePipe, RouterLink, MoneyPipe, AppButton],
   templateUrl: './customer-orders.html',
 })
 export class CustomerOrders {

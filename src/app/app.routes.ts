@@ -47,8 +47,21 @@ export const routes: Routes = [
         title: 'Cliente · CRM Sánchez',
         loadComponent: () => import('./features/customers/detail/customer-detail-page').then((m) => m.CustomerDetailPage),
       },
-      comingSoon('tareas', 'Tareas'),
-      comingSoon('ordenes', 'Órdenes'),
+      {
+        path: 'tareas',
+        title: 'Tareas · CRM Sánchez',
+        loadComponent: () => import('./features/tasks/tasks-page').then((m) => m.TasksPage),
+      },
+      {
+        path: 'ordenes',
+        title: 'Órdenes · CRM Sánchez',
+        loadComponent: () => import('./features/orders/orders-page').then((m) => m.OrdersPage),
+      },
+      {
+        path: 'ordenes/:id',
+        title: 'Orden · CRM Sánchez',
+        loadComponent: () => import('./features/orders/order-detail-page').then((m) => m.OrderDetailPage),
+      },
       comingSoon('webhooks', 'Webhooks'),
       { ...comingSoon('equipo', 'Equipo'), canActivate: [requireAdmin] },
       { ...comingSoon('claves-api', 'API keys'), canActivate: [requireAdmin] },

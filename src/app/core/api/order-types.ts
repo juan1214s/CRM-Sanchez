@@ -4,6 +4,23 @@ export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancel
 
 export const ORDER_STATUSES: OrderStatus[] = ['pending', 'paid', 'shipped', 'delivered', 'cancelled', 'refunded'];
 
+/**
+ * Transiciones que acepta la API (OrderStatusRules.cs; tabla en docs/api/ordenes.md).
+ * El front solo ofrece estos botones; la API vuelve a comprobarlo y responde 400 a lo demás.
+ * `cancelled` y `refunded` son finales.
+ */
+export const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
+  pending: ['paid', 'cancelled'],
+  paid: ['shipped', 'cancelled', 'refunded'],
+  shipped: ['delivered', 'refunded'],
+  delivered: ['refunded'],
+  cancelled: [],
+  refunded: [],
+};
+
+/** Estados a los que no se puede volver: piden confirmación antes de aplicarlos. */
+export const FINAL_ORDER_STATUSES: readonly OrderStatus[] = ['cancelled', 'refunded'];
+
 export interface OrderSummary {
   id: number;
   customerId: number;

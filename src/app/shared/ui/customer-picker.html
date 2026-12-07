@@ -1,0 +1,41 @@
+<div class="relative">
+  <input
+    appField
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    maxlength="200"
+    aria-autocomplete="list"
+    aria-controls="clientes-encontrados"
+    placeholder="Busca por nombre o email"
+    [value]="text()"
+    [attr.aria-labelledby]="labelledBy() ?? null"
+    [attr.aria-expanded]="open()"
+    [attr.aria-activedescendant]="open() && active() >= 0 ? 'cliente-opcion-' + active() : null"
+    (input)="onType($any($event.target).value)"
+    (keydown)="onKey($event)"
+  />
+  @if (open()) {
+    <ul
+      id="clientes-encontrados"
+      role="listbox"
+      class="absolute z-10 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-line-strong bg-surface py-1 shadow-lg"
+    >
+      @for (c of options(); track c.id; let i = $index) {
+        <li
+          role="option"
+          class="cursor-pointer px-3 py-2 text-sm"
+          [id]="'cliente-opcion-' + i"
+          [class.bg-sand]="i === active()"
+          [attr.aria-selected]="i === active()"
+          (mousedown)="$event.preventDefault(); pick(c)"
+        >
+          <span class="font-medium">{{ name(c) }}</span>
+          <span class="block text-xs text-muted">{{ c.email }}</span>
+        </li>
+      } @empty {
+        <li class="px-3 py-2 text-sm text-muted">{{ searching() ? 'Buscando…' : 'Ningún cliente coincide.' }}</li>
+      }
+    </ul>
+  }
+</div>

@@ -159,3 +159,45 @@ Registro de las decisiones que no son obvias leyendo el código: qué elegí, qu
 **Decisión.** La API no filtra tareas por fecha límite. El panel pide hasta 100 tareas abiertas y se queda con las vencidas o que vencen hoy.
 
 **Por qué.** Es una sola petición y alcanza para una empresa pequeña o mediana. Si alguna vez hay más de 100 tareas abiertas, el panel puede omitir alguna; la sección Tareas (parte 3) las muestra todas. Si eso pasa seguido, el arreglo es un filtro `dueBefore` en la API, no paginar aquí.
+
+---
+
+## Nombres de cliente con una caché atada a la empresa
+
+**Decisión.** Tareas y órdenes solo traen `customerId`. `CustomerNames` pide cada cliente una vez (`GET /api/customers/{id}`) y todas las filas que lo muestran leen el mismo signal. Guarda el id de la empresa dueña de la caché y la vacía si la sesión pasa a ser de otra empresa.
+
+**Por qué.** Una página de 20 órdenes suele tener pocos clientes distintos: son pocas peticiones, y la segunda visita no pide nada.
+
+**Descartado.** Agregar el nombre del cliente a las respuestas de tareas y órdenes en la API. Sería lo más eficiente, pero cambia contratos que ya usan las tiendas; queda como mejora si la cantidad de peticiones se nota.
+
+**Trampa evitada.** Cerrar sesión no recarga la página, y los ids de cliente son globales. Sin atar la caché a la empresa, alguien que entra después en la misma pestaña vería el nombre del cliente 7 de la empresa anterior.
+
+---
+
+## Las transiciones de una orden se copian de la API
+
+**Decisión.** `ORDER_TRANSITIONS` repite la tabla de `OrderStatusRules` de la API. El detalle solo muestra botones para los estados a los que se puede pasar, y un estado final lo dice en vez de mostrar botones deshabilitados.
+
+**Por qué.** Ofrecer un botón que siempre termina en 400 es un error de diseño, no un mensaje útil. La API sigue siendo la que decide: si la tabla cambia allá y no aquí, la API responde 400 y la pantalla muestra su mensaje.
+
+**Descartado.** Pedir las transiciones a la API. No hay ruta para eso, y la tabla cambia muy rara vez.
+
+---
+
+## Tareas pendientes de a 100, agrupadas en el navegador
+
+**Decisión.** La vista de pendientes pide páginas de 100 (el máximo de la API) y las agrupa en Vencidas, Hoy, Próximas y Sin fecha según el día local. Con más de 100, "Cargar más" suma la página siguiente. Las hechas se paginan de a 20.
+
+**Por qué.** Los grupos solo tienen sentido con todas las tareas a la vista; paginar de a 20 cortaría "Hoy" a la mitad. La API ya las devuelve ordenadas por fecha límite, así que agruparlas es un recorrido.
+
+**Trampa evitada.** "Vencida" se mide contra el inicio del día, no contra la hora actual: una tarea de hoy a las 9:00 sigue en "Hoy" a las 15:00, que es como la piensa el equipo.
+
+---
+
+## Elegir el cliente con un combobox propio
+
+**Decisión.** `CustomerPicker` busca en `GET /api/customers?text=` 300 ms después de la última tecla, muestra hasta 6 resultados y sigue el patrón combobox de ARIA (flechas, Enter, Escape, `aria-activedescendant`).
+
+**Por qué.** Un `<select>` con todos los clientes no escala, y un `<datalist>` no deja guardar el id del elegido ni mostrar el email.
+
+**Trampa evitada.** Si la persona escribe rápido, la respuesta de una búsqueda vieja puede llegar después de la nueva. Cada búsqueda lleva un número y solo se muestra la última.

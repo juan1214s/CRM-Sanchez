@@ -1,0 +1,25 @@
+<form class="grid grid-cols-1 gap-3 rounded-[20px] border border-line bg-surface p-5 sm:grid-cols-2" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <h2 class="font-display text-lg font-semibold sm:col-span-2">Nueva tarea</h2>
+  <div appLabel class="sm:col-span-2">
+    <span id="cliente-tarea">Cliente *</span>
+    <app-customer-picker labelledBy="cliente-tarea" [(selected)]="customer" />
+  </div>
+  <label appLabel class="sm:col-span-2">
+    Qué hay que hacer *
+    <input appField formControlName="title" [attr.maxlength]="limits.title" />
+  </label>
+  <label appLabel>
+    Para cuándo
+    <input appField type="datetime-local" formControlName="dueAt" />
+  </label>
+  <label appLabel>
+    Responsable
+    <input appField formControlName="assignedTo" placeholder="Nombre o email" [attr.maxlength]="limits.assignedTo" />
+  </label>
+  @if (error()) {
+    <app-alert class="sm:col-span-2">{{ error() }}</app-alert>
+  }
+  <div class="flex justify-end sm:col-span-2">
+    <button appButton type="submit" [disabled]="saving()">{{ saving() ? 'Creando…' : 'Crear tarea' }}</button>
+  </div>
+</form>

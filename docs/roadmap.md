@@ -17,11 +17,12 @@ El dashboard se construye por partes. Cada parte termina con `npm run verify` en
 - Ficha: datos editables, etiquetas, bloquear y desbloquear, eliminar con confirmación, consentimiento de marketing, direcciones, origen (tracking), notas, línea de tiempo con "Ver más", órdenes y tareas del cliente.
 - Fachadas `CustomersApi`, `TasksApi` y `OrdersApi` en `core/data`, que reutilizan las partes 3 y 4.
 
-## Parte 3. Operación
+## ✅ Parte 3. Operación
 
-- Tareas: abiertas agrupadas por vencidas, hoy y próximas; hechas; crear y completar.
-- Órdenes: listado por estado, detalle con ítems y totales, cambio de estado.
-- Nombres de cliente en tareas y órdenes resueltos con una caché en memoria (la API solo devuelve `customerId`).
+- Tareas: pendientes agrupadas en vencidas, hoy, próximas y sin fecha (con "Cargar más" pasadas las 100); hechas paginadas; crear eligiendo el cliente con un buscador accesible, y completar.
+- Órdenes: listado con filtro de estado y paginación en la URL; detalle con productos y totales; cambio de estado limitado a las transiciones que acepta la API, con confirmación para cancelar y reembolsar.
+- Nombres de cliente en tareas y órdenes resueltos con `CustomerNames`, una caché en memoria atada a la empresa de la sesión (la API solo devuelve `customerId`).
+- Las órdenes de la ficha y del panel "Últimas órdenes" ahora abren el detalle de la orden.
 
 ## Parte 4. Administración
 

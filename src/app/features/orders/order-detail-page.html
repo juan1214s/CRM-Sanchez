@@ -1,0 +1,101 @@
+<div class="mx-auto flex w-full max-w-[1000px] flex-col gap-5 px-5 pt-6 pb-10 sm:px-10">
+  <a routerLink="/ordenes" class="text-sm text-accent no-underline hover:text-accent-strong">← Órdenes</a>
+
+  @if (notFound()) {
+    <section class="rounded-[20px] border border-line bg-surface p-10 text-center">
+      <h1 class="font-display text-2xl font-semibold">Esta orden no existe</h1>
+      <p class="mt-1 text-sm text-muted">Puede que el enlace esté mal.</p>
+    </section>
+  } @else if (loadError()) {
+    <app-alert>{{ loadError() }}</app-alert>
+  } @else if (order(); as o) {
+    <section class="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-6" aria-labelledby="titulo-orden">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex flex-col gap-1.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 id="titulo-orden" class="font-display text-[30px] font-semibold tracking-tight break-all">{{ o.externalId }}</h1>
+            <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" [class]="tone[o.status]">{{ label[o.status] }}</span>
+          </div>
+          <p class="flex flex-wrap gap-x-2 text-sm text-muted">
+            <app-customer-link [customerId]="o.customerId" />
+            <span>· {{ o.placedAt | date: "d MMM y, h:mm a" }}</span>
+          </p>
+        </div>
+        <div class="text-right">
+          <div class="text-[13px] text-muted">Total</div>
+          <div class="font-display text-3xl font-semibold">{{ o.total | money: o.currency }}</div>
+        </div>
+      </div>
+
+      @if (next().length > 0) {
+        <div class="flex flex-wrap gap-2 border-t border-dashed border-line-strong pt-4" role="group" aria-label="Cambiar estado">
+          @for (s of next(); track s) {
+            <button appButton type="button" class="!h-10" [variant]="isFinal(s) ? 'danger' : 'secondary'" [disabled]="busy()" (click)="request(s)">
+              {{ action[s] }}
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="border-t border-dashed border-line-strong pt-4 text-[13px] text-muted">
+          {{ label[o.status] }} es un estado final: la orden ya no cambia. Una compra nueva llega como otra orden.
+        </p>
+      }
+
+      @if (confirming(); as target) {
+        <div role="alertdialog" aria-labelledby="confirmar-estado" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft p-4">
+          <p id="confirmar-estado" class="text-sm text-[#7d2512]">
+            ¿{{ action[target] }} <strong>{{ o.externalId }}</strong>? No se puede deshacer, y una orden cancelada o reembolsada no cuenta en el gasto del cliente.
+          </p>
+          <div class="flex gap-2">
+            <button appButton variant="quiet" type="button" class="!h-10" (click)="confirming.set(null)">Volver</button>
+            <button appButton type="button" class="!h-10 !bg-danger" [disabled]="busy()" (click)="change(target)">Sí, {{ action[target].toLowerCase() }}</button>
+          </div>
+        </div>
+      }
+      @if (error()) {
+        <app-alert>{{ error() }}</app-alert>
+      }
+    </section>
+
+    <section class="overflow-x-auto rounded-[20px] border border-line bg-surface p-5" aria-labelledby="productos">
+      <h2 id="productos" class="mb-3 font-display text-lg font-semibold">Productos</h2>
+      <table class="w-full min-w-[520px] text-left text-sm">
+        <thead class="text-xs text-muted">
+          <tr>
+            <th scope="col" class="pb-2 font-medium">Producto</th>
+            <th scope="col" class="pb-2 font-medium">SKU</th>
+            <th scope="col" class="pb-2 text-right font-medium">Precio</th>
+            <th scope="col" class="pb-2 text-right font-medium">Cant.</th>
+            <th scope="col" class="pb-2 text-right font-medium">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of o.items; track $index) {
+            <tr class="border-t border-line">
+              <td class="py-2.5 break-words">{{ item.productName }}</td>
+              <td class="py-2.5 font-mono text-xs text-soft">{{ item.sku }}</td>
+              <td class="py-2.5 text-right">{{ item.unitPrice | money: o.currency }}</td>
+              <td class="py-2.5 text-right">{{ item.quantity }}</td>
+              <td class="py-2.5 text-right">{{ item.lineTotal | money: o.currency }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <dl class="mt-4 ml-auto flex max-w-[320px] flex-col gap-1.5 border-t border-line pt-4 text-sm">
+        <div class="flex justify-between"><dt class="text-muted">Subtotal</dt><dd>{{ o.subtotal | money: o.currency }}</dd></div>
+        <div class="flex justify-between"><dt class="text-muted">Impuestos</dt><dd>{{ o.tax | money: o.currency }}</dd></div>
+        <div class="flex justify-between"><dt class="text-muted">Envío</dt><dd>{{ o.shippingCost | money: o.currency }}</dd></div>
+        @if (o.discountTotal > 0) {
+          <div class="flex justify-between"><dt class="text-muted">Descuento</dt><dd>−{{ o.discountTotal | money: o.currency }}</dd></div>
+        }
+        <div class="flex justify-between border-t border-line pt-1.5 font-semibold"><dt>Total</dt><dd>{{ o.total | money: o.currency }}</dd></div>
+      </dl>
+      @if (o.paymentReference) {
+        <p class="mt-3 text-xs text-muted">Referencia de pago: <span class="font-mono">{{ o.paymentReference }}</span></p>
+      }
+    </section>
+  } @else {
+    <div class="h-48 animate-pulse rounded-[20px] border border-line bg-surface" aria-busy="true" aria-label="Cargando orden"></div>
+  }
+</div>
