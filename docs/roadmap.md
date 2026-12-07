@@ -31,9 +31,9 @@ El dashboard se construye por partes. Cada parte termina con `npm run verify` en
 - API keys (solo admin): crear con nombre y permiso de solo lectura, key que se muestra una vez, revocar con confirmación.
 - `OneTimeSecret`: una sola pieza para los tres secretos, con copiar al portapapeles.
 - Se retiró la página "en construcción": ya no queda ninguna sección sin hacer.
-- Webhooks pasó a ser solo de admin, en la API (rama `feature/webhooks-solo-admin`) y en el front (ver [`seguridad.md`](seguridad.md)).
+- Webhooks pasó a ser solo de admin, en la API (PR #5 del backend, ya en `main`) y en el front (ver [`seguridad.md`](seguridad.md)).
 
-## Parte 5. Cierre (hecha)
+## ✅ Parte 5. Cierre
 
 - Pruebas de punta a punta con Playwright contra una API de verdad y una base aparte: acceso, clientes, roles, administración (ver [`e2e/README.md`](../e2e/README.md)).
 - El build de producción se prueba con la CSP y los encabezados de [`seguridad.md`](seguridad.md); cualquier violación hace fallar la prueba.

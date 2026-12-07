@@ -16,9 +16,8 @@ https://claude.ai/artifact/R3xzWcxeimW1bynNzxS6hf
 
 ## Desarrollo local
 - API en `http://localhost:5207` (en esta máquina, base `crm` del contenedor `mi-postgres-local`).
-- El listado de clientes usa `ordersCount`, `totalSpent` y `lastOrderAt` del listado, que están en la rama
-  `feature/resumen-de-gasto-en-clientes` de la API (con push, sin merge a `main` todavía).
-- Webhooks como sección solo de admin depende de la rama `feature/webhooks-solo-admin` de la API (sin merge a `main` todavía).
+- El front necesita la API de `main` desde el PR #6 en adelante: el listado de clientes usa `ordersCount`,
+  `totalSpent` y `lastOrderAt` (PR #6), y Webhooks es solo de admin también en la API (PR #5).
 - `npm start` levanta el front en `http://localhost:4200` con `proxy.conf.mjs` (`CRM_API_URL` cambia la API).
 - Pruebas de punta a punta: `npm run e2e` contra una API en otro puerto y la base `crm_e2e` (ver `e2e/README.md`).
 

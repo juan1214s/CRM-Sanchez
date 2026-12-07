@@ -70,7 +70,7 @@ Además:
 
 ## Arreglado en la API: webhooks solo para admin
 
-Las rutas `/api/webhooks/*` aceptaban a cualquier usuario con sesión y a cualquier API key de lectura y escritura. Un `member`, o una key filtrada de la tienda, podía suscribir una URL propia a `*` y recibir los datos de cada cliente nuevo. La API ahora exige la sesión de un admin (rama `feature/webhooks-solo-admin` del backend) y responde 403 al resto. El front muestra Webhooks solo a los admin y la protege con `requireAdmin`, igual que Equipo y API keys.
+Las rutas `/api/webhooks/*` aceptaban a cualquier usuario con sesión y a cualquier API key de lectura y escritura. Un `member`, o una key filtrada de la tienda, podía suscribir una URL propia a `*` y recibir los datos de cada cliente nuevo. La API ahora exige la sesión de un admin (PR #5 del backend, ya en `main`) y responde 403 al resto. El front muestra Webhooks solo a los admin y la protege con `requireAdmin`, igual que Equipo y API keys.
 
 ## Fuera del alcance del front
 
