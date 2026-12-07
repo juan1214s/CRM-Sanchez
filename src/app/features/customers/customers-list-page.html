@@ -56,7 +56,7 @@
           Etiqueta
           <select appField #tagSel>
             <option value="">Cualquiera</option>
-            @for (t of tags.value() ?? []; track t.id) {
+            @for (t of tagList(); track t.id) {
               <option [value]="t.name" [selected]="t.name === search().tag">{{ t.name }}</option>
             }
           </select>

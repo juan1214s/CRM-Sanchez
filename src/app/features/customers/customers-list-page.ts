@@ -64,7 +64,9 @@ export class CustomersListPage implements OnDestroy {
     params: () => this.search(),
     stream: ({ params }) => this.api.list(params),
   });
-  protected readonly tags = rxResource({ stream: () => this.api.tags() });
+  private readonly tags = rxResource({ stream: () => this.api.tags() });
+  /** Si las etiquetas no cargan, el filtro queda en "Cualquiera" en vez de romper la pantalla. */
+  protected readonly tagList = computed(() => (this.tags.hasValue() ? this.tags.value() : []));
 
   protected readonly result = computed(() => (this.customers.hasValue() ? this.customers.value() : null));
   protected readonly pages = computed(() => (this.result() ? pageCount(this.result()!) : 1));

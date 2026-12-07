@@ -24,11 +24,14 @@ El dashboard se construye por partes. Cada parte termina con `npm run verify` en
 - Nombres de cliente en tareas y órdenes resueltos con `CustomerNames`, una caché en memoria atada a la empresa de la sesión (la API solo devuelve `customerId`).
 - Las órdenes de la ficha y del panel "Últimas órdenes" ahora abren el detalle de la orden.
 
-## Parte 4. Administración
+## ✅ Parte 4. Administración
 
-- Webhooks: suscripciones, secreto que se muestra una vez y entregas.
-- Equipo (solo admin): invitar, cambiar rol, desactivar y dar un enlace nuevo. El front arma el enlace `/invitacion#token`.
-- API keys (solo admin): crear con nombre y permiso de solo lectura, key que se muestra una vez, revocar.
+- Webhooks: suscripciones (crear con `https` y eventos elegidos o todos, desactivar con confirmación), secreto que se muestra una vez y últimas entregas filtrables por estado.
+- Equipo (solo admin): invitar, cambiar rol, desactivar y reactivar, y dar un enlace nuevo (restablecer el acceso pide confirmación). El front arma el enlace `/invitacion#token`. Nadie puede cambiarse el rol ni desactivarse a sí mismo.
+- API keys (solo admin): crear con nombre y permiso de solo lectura, key que se muestra una vez, revocar con confirmación.
+- `OneTimeSecret`: una sola pieza para los tres secretos, con copiar al portapapeles.
+- Se retiró la página "en construcción": ya no queda ninguna sección sin hacer.
+- Pendiente en la API: exigir admin en las rutas de webhooks (ver [`seguridad.md`](seguridad.md)).
 
 ## Parte 5. Cierre
 

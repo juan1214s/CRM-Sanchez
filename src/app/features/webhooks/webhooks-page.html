@@ -1,0 +1,163 @@
+<div class="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-5 py-8 sm:px-10">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="font-display text-[34px] font-semibold tracking-tight">Webhooks</h1>
+      <p class="mt-1 text-sm text-muted">Avisa a otros sistemas cuando algo cambia en el CRM.</p>
+    </div>
+    <button appButton type="button" [attr.aria-expanded]="showForm()" (click)="showForm.set(!showForm())">
+      {{ showForm() ? 'Cerrar' : 'Nueva suscripción' }}
+    </button>
+  </div>
+
+  @if (showForm()) {
+    <form class="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-5" (submit)="$event.preventDefault(); create()" novalidate>
+      <label appLabel>
+        URL que recibe los avisos
+        <input
+          appField
+          type="url"
+          inputmode="url"
+          autocomplete="off"
+          placeholder="https://tienda.com/webhooks/crm"
+          [attr.maxlength]="urlMax"
+          [value]="url()"
+          (input)="url.set($any($event.target).value)"
+        />
+      </label>
+      <fieldset class="flex flex-col gap-2">
+        <legend class="mb-1 text-[13px] font-semibold">Eventos</legend>
+        <label class="flex items-center gap-2 text-sm font-medium">
+          <input type="checkbox" class="size-[18px] accent-ok" [checked]="allEvents()" (change)="allEvents.set($any($event.target).checked)" />
+          Todos, incluidos los que se agreguen después
+        </label>
+        @if (!allEvents()) {
+          <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+            @for (type of eventTypes; track type) {
+              <label class="flex items-center gap-2 font-mono text-[13px]">
+                <input type="checkbox" class="size-[18px] accent-ok" [checked]="chosen().has(type)" (change)="toggleEvent(type, $any($event.target).checked)" />
+                {{ type }}
+              </label>
+            }
+          </div>
+        }
+      </fieldset>
+      <button appButton type="submit" class="self-end" [disabled]="saving()">{{ saving() ? 'Creando…' : 'Crear suscripción' }}</button>
+    </form>
+  }
+
+  @if (created(); as s) {
+    <app-one-time-secret
+      title="Secreto de firma"
+      [value]="s.secret"
+      hint="Guárdalo en el sistema que recibe los avisos para verificar la firma X-Webhook-Signature. No se vuelve a mostrar; si se pierde, crea otra suscripción y desactiva esta."
+      (dismissed)="created.set(null)"
+    />
+  }
+
+  @if (confirming(); as s) {
+    <div role="alertdialog" aria-labelledby="confirmar-desactivar" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft p-4">
+      <p id="confirmar-desactivar" class="text-sm break-all text-[#7d2512]">
+        ¿Desactivar los avisos a <strong>{{ s.url }}</strong>? Deja de recibir eventos y no se puede reactivar; habría que crear otra.
+      </p>
+      <div class="flex gap-2">
+        <button appButton variant="quiet" type="button" class="!h-10" (click)="confirming.set(null)">Volver</button>
+        <button appButton type="button" class="!h-10 !bg-danger" [disabled]="busy()" (click)="deactivate(s)">Sí, desactivar</button>
+      </div>
+    </div>
+  }
+
+  @if (error()) {
+    <app-alert>{{ error() }}</app-alert>
+  }
+
+  <section class="rounded-[20px] border border-line bg-surface p-5" aria-labelledby="suscripciones">
+    <h2 id="suscripciones" class="mb-3 font-display text-lg font-semibold">Suscripciones</h2>
+    <ul class="flex flex-col divide-y divide-line">
+      @for (s of active(); track s.id) {
+        <li class="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+          <div class="min-w-0">
+            <p class="font-mono text-[13px] break-all">{{ s.url }}</p>
+            <p class="mt-1 flex flex-wrap gap-1">
+              @for (type of s.eventTypes; track type) {
+                <span class="rounded-full bg-sand px-2 py-0.5 font-mono text-[11px]">{{ type === '*' ? 'todos' : type }}</span>
+              }
+            </p>
+          </div>
+          <button appButton variant="danger" type="button" class="!h-9" [disabled]="busy()" (click)="confirming.set(s)">Desactivar</button>
+        </li>
+      } @empty {
+        <li class="text-sm text-muted">
+          {{ subscriptions.isLoading() ? 'Cargando…' : subscriptions.error() ? 'No pudimos cargar las suscripciones.' : 'No hay suscripciones activas.' }}
+        </li>
+      }
+    </ul>
+    @if (inactive().length > 0) {
+      <p class="mt-3 text-xs text-muted">{{ inactive().length }} desactivada(s): su historial sigue abajo.</p>
+    }
+  </section>
+
+  <section class="rounded-[20px] border border-line bg-surface p-5" aria-labelledby="entregas">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h2 id="entregas" class="font-display text-lg font-semibold">Últimas entregas</h2>
+      <div role="group" aria-label="Estado de la entrega" class="flex rounded-full bg-sand p-1">
+        @for (f of filters; track f.label) {
+          <button
+            type="button"
+            class="h-8 cursor-pointer rounded-full px-3 text-xs font-semibold text-ink"
+            [class.bg-surface]="deliveryFilter() === f.value"
+            [attr.aria-pressed]="deliveryFilter() === f.value"
+            (click)="deliveryFilter.set(f.value)"
+          >
+            {{ f.label }}
+          </button>
+        }
+        <button type="button" class="h-8 cursor-pointer rounded-full px-3 text-xs font-semibold text-accent" (click)="deliveries.reload()">Actualizar</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[760px] text-left text-sm" [attr.aria-busy]="deliveries.isLoading()">
+        <caption class="sr-only">Últimas entregas</caption>
+        <thead class="text-xs text-muted">
+          <tr>
+            <th scope="col" class="pb-2 font-medium">Evento</th>
+            <th scope="col" class="pb-2 font-medium">Destino</th>
+            <th scope="col" class="pb-2 font-medium">Estado</th>
+            <th scope="col" class="pb-2 font-medium">Intentos</th>
+            <th scope="col" class="pb-2 font-medium">Respuesta</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of deliveryList(); track d.id) {
+            <tr class="border-t border-line align-top">
+              <td class="py-2.5 pr-3">
+                <span class="font-mono text-[13px]">{{ d.eventType }}</span>
+                <span class="block text-xs text-muted">{{ d.createdAt | date: 'd MMM, h:mm:ss a' }}</span>
+              </td>
+              <td class="max-w-[260px] py-2.5 pr-3 font-mono text-xs break-all text-soft">{{ subscriptionUrl(d.subscriptionId) }}</td>
+              <td class="py-2.5 pr-3">
+                <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" [class]="statusTone[d.status]">{{ statusLabel[d.status] }}</span>
+                @if (d.status === 'pending' && d.nextRetryAt) {
+                  <span class="block pt-1 text-xs text-muted">Próximo intento {{ d.nextRetryAt | date: 'h:mm a' }}</span>
+                }
+              </td>
+              <td class="py-2.5 pr-3">{{ d.attempt }}</td>
+              <td class="max-w-[280px] py-2.5 text-xs break-words text-soft">
+                @if (d.responseCode !== null) {
+                  <span class="font-semibold">{{ d.responseCode }}</span>
+                }
+                {{ shortBody(d.responseBody) }}
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="py-6 text-center text-muted">
+                {{ deliveries.isLoading() ? 'Cargando…' : deliveries.error() ? 'No pudimos cargar las entregas.' : 'Sin entregas.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-xs text-muted">Un envío que falla se reintenta a los 1 min, 5 min, 30 min, 2 h y 12 h; al sexto fallo queda como fallida.</p>
+  </section>
+</div>

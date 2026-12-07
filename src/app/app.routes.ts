@@ -62,20 +62,24 @@ export const routes: Routes = [
         title: 'Orden · CRM Sánchez',
         loadComponent: () => import('./features/orders/order-detail-page').then((m) => m.OrderDetailPage),
       },
-      comingSoon('webhooks', 'Webhooks'),
-      { ...comingSoon('equipo', 'Equipo'), canActivate: [requireAdmin] },
-      { ...comingSoon('claves-api', 'API keys'), canActivate: [requireAdmin] },
+      {
+        path: 'webhooks',
+        title: 'Webhooks · CRM Sánchez',
+        loadComponent: () => import('./features/webhooks/webhooks-page').then((m) => m.WebhooksPage),
+      },
+      {
+        path: 'equipo',
+        title: 'Equipo · CRM Sánchez',
+        canActivate: [requireAdmin],
+        loadComponent: () => import('./features/team/team-page').then((m) => m.TeamPage),
+      },
+      {
+        path: 'claves-api',
+        title: 'API keys · CRM Sánchez',
+        canActivate: [requireAdmin],
+        loadComponent: () => import('./features/api-keys/api-keys-page').then((m) => m.ApiKeysPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
 ];
-
-// Provisional hasta que llegue cada sección (docs/roadmap.md).
-function comingSoon(path: string, title: string) {
-  return {
-    path,
-    title: `${title} · CRM Sánchez`,
-    data: { title },
-    loadComponent: () => import('./features/pending/coming-soon-page').then((m) => m.ComingSoonPage),
-  };
-}

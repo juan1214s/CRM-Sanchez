@@ -201,3 +201,45 @@ Registro de las decisiones que no son obvias leyendo el código: qué elegí, qu
 **Por qué.** Un `<select>` con todos los clientes no escala, y un `<datalist>` no deja guardar el id del elegido ni mostrar el email.
 
 **Trampa evitada.** Si la persona escribe rápido, la respuesta de una búsqueda vieja puede llegar después de la nueva. Cada búsqueda lleva un número y solo se muestra la última.
+
+---
+
+## Los secretos se muestran una vez, en una sola pieza
+
+**Decisión.** La API key, el secreto de un webhook y el enlace de invitación se muestran con `OneTimeSecret`: un campo de solo lectura, "Copiar" y "Ya lo guardé". El valor vive en un signal de la pantalla y se pierde al cerrar el aviso o salir.
+
+**Por qué.** La API solo guarda el hash de esos secretos: perderlo no es grave, porque se genera otro y se revoca el anterior. Guardarlo en el navegador para "no perderlo" sería dejarlo al alcance de cualquier script de la página. Una sola pieza hace que los tres se comporten igual y se prueben una vez.
+
+---
+
+## Nadie se cambia el rol ni se desactiva a sí mismo
+
+**Decisión.** En Equipo, la fila propia no tiene selector de rol ni botones.
+
+**Por qué.** La API solo impide quedarse sin ningún admin. Con dos admins, uno podría bajarse a member de un clic y perder el acceso a Equipo y API keys sin poder deshacerlo. Si alguien quiere dejar de ser admin, se lo pide a otro admin.
+
+---
+
+## Restablecer el acceso pide confirmación; un enlace nuevo para un invitado no
+
+**Decisión.** "Nuevo enlace" para alguien que no ha aceptado su invitación se genera directo. "Restablecer acceso" para alguien que ya entra pide confirmación.
+
+**Por qué.** Las dos llaman a `POST /api/users/{id}/invitation`, pero la API anula la contraseña y cierra las sesiones en el momento, no cuando la persona usa el enlace. Para un invitado no cambia nada; para alguien que está trabajando, lo saca del CRM al instante.
+
+**Trampa evitada.** La primera versión de la pantalla decía que la contraseña dejaba de servir "cuando la persona usa el enlace". Se revisó contra la API antes de publicarlo.
+
+---
+
+## Webhooks visibles para todos, como en la API
+
+**Decisión.** La sección Webhooks no tiene `requireAdmin`, porque la API la permite a cualquier sesión.
+
+**Por qué.** Esconder la pantalla no protege nada: las rutas siguen abiertas para un member o una API key. El arreglo correcto es exigir admin en la API (pendiente, ver [`seguridad.md`](seguridad.md)), y entonces sí poner el guard aquí.
+
+---
+
+## Nunca leer `value()` de un resource sin `hasValue()`
+
+**Decisión.** Las listas que vienen de un `rxResource` se leen con `hasValue() ? value() : []`.
+
+**Por qué.** Si la petición falla, `value()` lanza una excepción en vez de devolver `undefined`, y la plantilla entera deja de pintarse. Pasó con el filtro de etiquetas del listado de clientes: si `/api/tags` fallaba, "Más filtros" rompía la pantalla. Hay pruebas para los dos casos.

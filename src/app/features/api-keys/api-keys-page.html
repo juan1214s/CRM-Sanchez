@@ -1,0 +1,88 @@
+<div class="mx-auto flex w-full max-w-[1000px] flex-col gap-5 px-5 py-8 sm:px-10">
+  <div>
+    <h1 class="font-display text-[34px] font-semibold tracking-tight">API keys</h1>
+    <p class="mt-1 text-sm text-muted">Las claves con las que tu tienda y otras integraciones hablan con el CRM. Usa una por integración.</p>
+  </div>
+
+  <form class="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5" [formGroup]="form" (ngSubmit)="create()" novalidate>
+    <h2 class="font-display text-lg font-semibold">Crear una key</h2>
+    <div class="flex flex-wrap items-end gap-3">
+      <label appLabel class="flex-[1_1_280px]">
+        Nombre
+        <input appField formControlName="name" placeholder="Tienda en línea" autocomplete="off" [attr.maxlength]="limits.apiKeyName" />
+      </label>
+      <label class="flex min-h-11 items-center gap-2.5 text-sm font-medium">
+        <input type="checkbox" formControlName="readOnly" class="size-5 accent-ok" aria-describedby="solo-lectura-ayuda" />
+        Solo lectura
+      </label>
+      <button appButton type="submit" [disabled]="creating()">{{ creating() ? 'Creando…' : 'Crear key' }}</button>
+    </div>
+    <p id="solo-lectura-ayuda" class="text-xs text-muted">
+      Una key de solo lectura puede consultar pero no crear ni cambiar nada: sirve para reportes y tableros.
+    </p>
+  </form>
+
+  @if (created(); as k) {
+    <app-one-time-secret
+      [title]="'Key «' + k.name + '»'"
+      [value]="k.apiKey"
+      hint="Cópiala ahora y guárdala en la configuración de la integración: no se vuelve a mostrar. Si se pierde, crea otra y revoca esta."
+      (dismissed)="created.set(null)"
+    />
+  }
+
+  @if (confirming(); as k) {
+    <div role="alertdialog" aria-labelledby="confirmar-revocar" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft p-4">
+      <p id="confirmar-revocar" class="text-sm text-[#7d2512]">
+        ¿Revocar <strong>{{ k.name }}</strong> ({{ k.prefix }}…)? Lo que la use deja de funcionar en la siguiente petición. No se puede deshacer.
+      </p>
+      <div class="flex gap-2">
+        <button appButton variant="quiet" type="button" class="!h-10" (click)="confirming.set(null)">Volver</button>
+        <button appButton type="button" class="!h-10 !bg-danger" [disabled]="busy()" (click)="revoke(k)">Sí, revocar</button>
+      </div>
+    </div>
+  }
+
+  @if (error()) {
+    <app-alert>{{ error() }}</app-alert>
+  }
+
+  <section class="overflow-x-auto rounded-[20px] border border-line bg-surface" [attr.aria-busy]="keys.isLoading()">
+    <table class="w-full min-w-[720px] text-left text-sm">
+      <caption class="sr-only">API keys de la empresa</caption>
+      <thead class="border-b border-line text-xs text-muted">
+        <tr>
+          <th scope="col" class="px-5 py-3 font-medium">Nombre</th>
+          <th scope="col" class="px-5 py-3 font-medium">Key</th>
+          <th scope="col" class="px-5 py-3 font-medium">Permiso</th>
+          <th scope="col" class="px-5 py-3 font-medium">Último uso</th>
+          <th scope="col" class="px-5 py-3 font-medium"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (k of list(); track k.id) {
+          <tr class="border-t border-line first:border-t-0" [class.text-muted]="k.revoked">
+            <td class="px-5 py-3 break-words">
+              {{ k.name }}
+              <span class="block text-xs text-muted">Creada el {{ k.createdAt | date: 'd MMM y' }}</span>
+            </td>
+            <td class="px-5 py-3 font-mono text-xs">{{ k.prefix }}…</td>
+            <td class="px-5 py-3">{{ k.readOnly ? 'Solo lectura' : 'Lectura y escritura' }}</td>
+            <td class="px-5 py-3 text-soft">{{ k.lastUsedAt ? (k.lastUsedAt | date: 'd MMM y, h:mm a') : 'Nunca' }}</td>
+            <td class="px-5 py-3 text-right">
+              @if (k.revoked) {
+                <span class="rounded-full bg-[#eeeeee] px-2.5 py-0.5 text-xs font-semibold text-[#555555]">Revocada</span>
+              } @else {
+                <button appButton variant="danger" type="button" class="!h-9" [disabled]="busy()" (click)="confirming.set(k)">Revocar</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="px-5 py-10 text-center text-muted">{{ keys.isLoading() ? 'Cargando…' : keys.error() ? 'No pudimos cargar las keys.' : 'Todavía no hay keys.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</div>

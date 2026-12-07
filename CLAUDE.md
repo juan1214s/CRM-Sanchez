@@ -24,5 +24,5 @@ https://claude.ai/artifact/R3xzWcxeimW1bynNzxS6hf
 - [x] Parte 1. Base y acceso: proyecto, estilos, barra superior, login, aceptar invitación, mi cuenta
 - [x] Parte 2. Clientes: listado con filtros, alta y ficha completa
 - [x] Parte 3. Operación: tareas y órdenes
-- [ ] Parte 4. Administración: webhooks, equipo y API keys
+- [x] Parte 4. Administración: webhooks, equipo y API keys
 - [ ] Parte 5. Pruebas de punta a punta (Playwright) contra la API local y cierre de documentación

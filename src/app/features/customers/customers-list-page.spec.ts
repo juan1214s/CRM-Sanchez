@@ -91,4 +91,18 @@ describe('CustomersListPage', () => {
     expect(el().querySelector('[role=alert]')?.textContent).toContain('Error interno');
     expect(el().textContent).toContain('Reintentar');
   });
+
+  it('si las etiquetas no cargan, "Más filtros" se abre igual', async () => {
+    fixture.componentRef.setInput('tag', 'vip');
+    await render();
+    http.expectOne((r) => r.url === '/api/tasks').flush(paged([]));
+    http.expectOne((r) => r.url === '/api/orders').flush(paged([]));
+    const { body, init } = problem(500, 'Error interno');
+    http.expectOne('/api/tags').flush(body, init);
+    customersRequest().flush(paged([], 1, 12, 0));
+    await render();
+
+    const select = el().querySelector('#mas-filtros select')!;
+    expect(select.querySelectorAll('option').length).toBe(1);
+  });
 });

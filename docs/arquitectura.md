@@ -17,8 +17,8 @@ Por qué el mismo dominio y no dos: [`decisiones.md`](decisiones.md), "Front y A
 |---|---|---|
 | `core/api` | Contratos de la API (interfaces que copian los DTO, con sus límites), paginación y la lectura de errores ProblemDetails. | nada |
 | `core/auth` | Estado de la sesión (`AuthSession`), guards, interceptor y validación de `returnUrl`. | `core/api` |
-| `core/data` | Una fachada HTTP por recurso de la API (`CustomersApi`, `TasksApi`, `OrdersApi`) y la caché de nombres `CustomerNames`. Son de `core` porque varias secciones las usan (el listado de clientes muestra tareas y órdenes). | `core/api`, `core/auth` |
-| `shared` | Piezas de interfaz (`AppButton`, `AppField`, `AppAlert`, `CustomerLink`, `CustomerPicker`), formatos (`money`, textos de estados) y reglas compartidas (contraseñas, iniciales). | `core` |
+| `core/data` | Una fachada HTTP por recurso de la API (`CustomersApi`, `TasksApi`, `OrdersApi`, `WebhooksApi`, `AdminApi`) y la caché de nombres `CustomerNames`. Son de `core` porque varias secciones las usan (el listado de clientes muestra tareas y órdenes). | `core/api`, `core/auth` |
+| `shared` | Piezas de interfaz (`AppButton`, `AppField`, `AppAlert`, `CustomerLink`, `CustomerPicker`, `OneTimeSecret`), formatos (`money`, textos de estados) y reglas compartidas (contraseñas, iniciales). | `core` |
 | `layout` | El marco de las pantallas con sesión: barra superior y navegación. | `core`, `shared` |
 | `features/<sección>` | Pantallas de cada sección y la lógica que solo ella usa (por ejemplo, `customer-filters.ts`). | `core`, `shared` |
 | `testing` | Datos falsos y helpers para las pruebas. Ningún archivo de la app lo importa. | `core` |

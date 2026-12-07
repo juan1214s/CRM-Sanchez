@@ -22,7 +22,11 @@ El principio general: **el front no es una barrera de seguridad**. Todo su códi
 | Cambios de estado de orden no permitidos o irreversibles por error | El front solo ofrece las transiciones de la API (`ORDER_TRANSITIONS`), y cancelar o reembolsar pide confirmación. La API vuelve a validar. | `OrderDetailPage` |
 | Ver datos de otra empresa | La API filtra todo por la empresa de la sesión y responde 404 a lo ajeno; el front lo muestra igual que un cliente que no existe, sin distinguir. | API, `CustomerDetailPage` |
 | Sesión vencida o revocada | Un 401 en `/api` olvida la sesión en memoria y lleva al login. | `sessionExpiredInterceptor` |
-| Secretos que se muestran una vez (API keys, secretos de webhook, enlaces de invitación) | Viven solo en el componente que los muestra y se olvidan al salir. Nunca pasan por el almacenamiento del navegador ni por la URL. | Partes 4 en adelante |
+| Secretos que se muestran una vez (API keys, secretos de webhook, enlaces de invitación) | Viven solo en el signal de la pantalla que los recibió y se olvidan al cerrar el aviso o salir. Nunca pasan por el almacenamiento del navegador ni por la URL de la app. El enlace de invitación lleva el token en el fragmento. | `OneTimeSecret`, `invitationLink` |
+| Un admin que se quita el acceso por error | Nadie puede cambiar su propio rol ni desactivarse desde Equipo. La API además impide dejar la empresa sin admins (409). | `TeamPage`, API |
+| Restablecer un acceso sin querer | Restablecer anula la contraseña y cierra las sesiones en el acto: pide confirmación. Revocar una key y desactivar un webhook, también. | `TeamPage`, `ApiKeysPage`, `WebhooksPage` |
+| Webhooks que mandan datos de clientes en claro | El formulario exige `https` y rechaza URLs con usuario y contraseña, igual que la API. Cada entrega va firmada con HMAC-SHA256. | `webhook-url.ts`, API |
+| Respuestas de receptores de webhooks con HTML | Se recortan y se muestran como texto. Hay una prueba con `<script>`. | `WebhooksPage` |
 | Clickjacking (el CRM dentro de un iframe ajeno) | `frame-ancestors 'none'` en la CSP y `X-Frame-Options: DENY`. | Encabezados (abajo) |
 | Dependencias con vulnerabilidades conocidas | `npm audit` en `npm run verify`; `package-lock.json` en el repositorio para instalar siempre lo mismo. | `package.json` |
 | Fuga de datos a terceros | Sin analytics, sin CDNs, fuentes servidas desde el propio sitio. | `styles.css` |
@@ -63,6 +67,10 @@ Además:
 - `img-src 'self' data:`: `data:` solo para íconos pequeños que el CSS pueda incluir.
 - `frame-ancestors 'none'`: nadie puede meter el CRM en un iframe para engañar clics.
 - `form-action 'self'` y `base-uri 'self'`: un `<form>` o un `<base>` inyectado no puede mandar datos a otro sitio.
+
+## Pendiente en la API
+
+- **Webhooks sin restricción de rol.** Las rutas `/api/webhooks/*` aceptan a cualquier usuario con sesión y a cualquier API key que no sea de solo lectura. Un `member`, o una key filtrada de la tienda, puede suscribir una URL propia a `*` y recibir los datos de cada cliente nuevo. Equipo y API keys ya exigen admin; webhooks debería también (`RequireAdmin()` en el grupo). Mientras tanto, el front muestra Webhooks a todos porque la API lo permite: esconderlo daría una falsa sensación de protección.
 
 ## Fuera del alcance del front
 
