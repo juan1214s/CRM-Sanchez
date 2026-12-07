@@ -1,0 +1,76 @@
+<div class="mx-auto flex w-full max-w-[920px] flex-col gap-5 px-5 py-8 sm:px-10">
+  <h1 class="font-display text-[34px] font-semibold tracking-tight">Mi cuenta</h1>
+
+  <section
+    class="flex flex-wrap items-center justify-between gap-5 rounded-[20px] border border-line bg-surface p-[22px]"
+    aria-label="Sesión"
+  >
+    <div class="flex items-center gap-4">
+      <div
+        class="flex size-14 items-center justify-center rounded-full bg-accent text-lg font-semibold text-white"
+        aria-hidden="true"
+      >
+        {{ initials() }}
+      </div>
+      <div>
+        <div class="text-base font-semibold">{{ user()?.email }}</div>
+        <div class="text-sm text-muted">
+          {{ roleLabel() }} de <strong class="text-ink">{{ account()?.name }}</strong> · {{ account()?.currency }}
+        </div>
+      </div>
+    </div>
+    <button appButton variant="secondary" type="button" (click)="logout()" [disabled]="leaving()">
+      Cerrar sesión
+    </button>
+  </section>
+
+  <section class="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-[22px]" aria-labelledby="pwd-title">
+    <div>
+      <h2 id="pwd-title" class="font-display text-xl font-semibold">Cambiar contraseña</h2>
+      <p class="mt-1 text-sm text-muted">
+        Al cambiarla se cierran tus sesiones en otros navegadores. Esta sigue abierta.
+      </p>
+    </div>
+
+    <form class="grid grid-cols-1 gap-4 sm:grid-cols-2" [formGroup]="form" (ngSubmit)="changePassword()" novalidate>
+      <label appLabel class="sm:col-span-2 sm:max-w-[420px]">
+        Contraseña actual
+        <input appField type="password" formControlName="currentPassword" autocomplete="current-password" />
+      </label>
+      <label appLabel>
+        Contraseña nueva
+        <input
+          appField
+          type="password"
+          formControlName="newPassword"
+          autocomplete="new-password"
+          [attr.maxlength]="max"
+          [attr.aria-invalid]="newInvalid()"
+        />
+        <span class="font-normal text-muted">Mínimo {{ min }} caracteres.</span>
+      </label>
+      <label appLabel>
+        Repite la contraseña nueva
+        <input
+          appField
+          type="password"
+          formControlName="confirmation"
+          autocomplete="new-password"
+          [attr.aria-invalid]="mismatch()"
+        />
+        @if (mismatch()) {
+          <span class="font-medium text-danger">Las dos contraseñas no coinciden.</span>
+        }
+      </label>
+
+      <div class="flex flex-wrap items-center gap-3.5 sm:col-span-2">
+        <button appButton type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando…' : 'Guardar contraseña' }}
+        </button>
+      </div>
+      @if (result(); as r) {
+        <app-alert class="sm:col-span-2" [kind]="r.kind">{{ r.text }}</app-alert>
+      }
+    </form>
+  </section>
+</div>

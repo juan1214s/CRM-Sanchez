@@ -1,0 +1,105 @@
+# Decisiones de diseño
+
+Registro de las decisiones que no son obvias leyendo el código: qué elegí, qué descarté y por qué.
+
+---
+
+## Front y API bajo el mismo origen
+
+**Decisión.** En producción el dashboard y la API se sirven desde el mismo dominio: CloudFront manda `/api/*` y `/auth/*` a la API, y todo lo demás a los archivos del dashboard. En desarrollo lo hace el proxy de `ng serve`.
+
+**Por qué.** La sesión es una cookie `SameSite=Strict`. Con el mismo origen, el navegador la envía sola y no hace falta CORS, ni `withCredentials`, ni relajar `SameSite`. Con dos dominios habría que abrir CORS con credenciales, que es justo la configuración que más se equivoca, y la cookie tendría que ser `SameSite=None`, que la expone a peticiones desde otros sitios.
+
+**Descartado.** Un token JWT en el almacenamiento del navegador para no depender de cookies. Cualquier script que lograra ejecutarse en la página (una dependencia comprometida, un XSS) podría leerlo y llevárselo. Una cookie HttpOnly no la puede leer ningún script.
+
+---
+
+## Las pantallas de acceso no empiezan por /api ni /auth
+
+**Decisión.** Las URL del front están en español y ninguna empieza por `/api` ni por `/auth`. La pantalla de API keys vive en `/claves-api`.
+
+**Por qué.** El proxy de desarrollo y CloudFront deciden por prefijo. `/api-keys` empieza por `/api`, así que el proxy la mandaría a la API y la pantalla nunca cargaría. `app.spec.ts` tiene una prueba que falla si una ruta del front usa esos prefijos.
+
+**Trampa evitada.** Las claves de `proxy.conf.json` llevan la barra final (`/api/`, `/auth/`) por la misma razón.
+
+---
+
+## Tailwind con tokens y sin CSS por componente
+
+**Decisión.** Todos los estilos son clases de Tailwind en las plantillas. Los colores y las fuentes del diseño están una sola vez en `@theme` (`src/styles.css`). Ningún componente tiene `styles` ni `styleUrl`, y ESLint lo prohíbe.
+
+**Por qué.**
+- **CSP.** Angular inyecta los estilos de cada componente como bloques `<style>` en la página. Con eso, la CSP tendría que permitir `style-src 'unsafe-inline'`. Sin estilos de componente, todo el CSS es un archivo y la política queda en `style-src 'self'`.
+- **Un solo lugar para el diseño.** Cambiar el acento es cambiar `--color-accent`, no buscar `#b4410e` en veinte archivos.
+
+**Descartado.** `@apply` en un archivo de "componentes CSS". Mezcla los dos mundos y esconde de dónde sale cada estilo. Lo que se repite se vuelve una directiva de Angular (`appButton`, `appField`) con sus clases adentro.
+
+---
+
+## Directivas sobre el elemento nativo, no componentes que lo envuelven
+
+**Decisión.** `<button appButton>` y `<input appField>` en vez de `<app-button>` y `<app-input>`.
+
+**Por qué.** Un componente que envuelve un `<input>` rompe los formularios reactivos (necesita implementar `ControlValueAccessor`), el autocompletado y los gestores de contraseñas. Uno que envuelve un `<button>` pierde `type="submit"`, `disabled` y `routerLink`, o tiene que reenviarlos uno por uno. La directiva solo agrega clases: el elemento sigue siendo el de siempre, con su accesibilidad intacta.
+
+---
+
+## Fuentes servidas desde el propio sitio
+
+**Decisión.** Inter y Space Grotesk vienen de los paquetes `@fontsource-variable` y se publican con el build, no se cargan de Google Fonts.
+
+**Por qué.** Con Google Fonts, la CSP tendría que permitir `fonts.googleapis.com` y `fonts.gstatic.com`, y cada vez que alguien abre el CRM su navegador le avisa a Google. Desde el propio sitio no hay otro origen que permitir ni a quién avisar.
+
+---
+
+## La sesión se pregunta a la API, no se guarda
+
+**Decisión.** Al cargar la página, `AuthSession` llama a `GET /api/me` una vez. La respuesta vive en memoria (un signal) y se pierde al recargar.
+
+**Por qué.** La única fuente de verdad sobre la sesión es la cookie, que el front no puede leer. Guardar "estoy logueado" en el navegador crearía una segunda verdad que se desincroniza: la API puede invalidar la sesión (cambio de contraseña, usuario desactivado) y el navegador seguiría creyendo que sigue abierta.
+
+**Trampa evitada.** Si varios guards preguntan a la vez, comparten la misma petición. Un error de red no se recuerda como "sin sesión": se permite reintentar.
+
+---
+
+## Guards que no confían en sí mismos
+
+**Decisión.** Los guards deciden qué pantalla mostrar, pero ninguna regla de acceso depende de ellos: la API comprueba la cookie y el rol en cada petición.
+
+**Por qué.** Todo el código del front llega al navegador y se puede modificar desde las herramientas de desarrollo. Un member que se salte `requireAdmin` vería la pantalla de API keys vacía, porque `/api/api-keys` le responde 403.
+
+**Trampa evitada.** En un guard `async`, `inject()` solo funciona antes del primer `await`. Una prueba lo detectó en `requireAdmin`.
+
+---
+
+## returnUrl solo hacia rutas internas
+
+**Decisión.** Después del login se vuelve a `returnUrl` solo si es una ruta interna (`safeReturnUrl`). Si no, se va a `/clientes`.
+
+**Por qué.** Sin esa comprobación, un enlace `…/login?returnUrl=https://sitio-falso.com` dejaría a la persona, recién autenticada y confiada, en un sitio que imita al CRM y le pide la contraseña "otra vez". Se rechazan URLs absolutas, `//dominio` y `/\dominio` (los navegadores leen las dos últimas como otro dominio), caracteres de control y las propias pantallas de acceso (bucle).
+
+---
+
+## El token de invitación va en el fragmento de la URL
+
+**Decisión.** El enlace de invitación es `/invitacion#inv_…`, no `/invitacion?token=inv_…`. Al abrir la página, el token se lee y se borra de la barra de direcciones con `history.replaceState`.
+
+**Por qué.** El navegador nunca envía el fragmento al servidor: el token no queda en los logs de CloudFront, del proxy ni de la API, ni en el encabezado `Referer`. Borrarlo de la barra evita que quede en el historial, en una captura de pantalla o en un enlace copiado.
+
+---
+
+## Mismos mensajes de error que la API
+
+**Decisión.** Los errores se muestran con el `title` del ProblemDetails de la API, que ya está escrito en español para personas. Si no viene, se muestra un mensaje genérico. El login muestra siempre "Email o contraseña incorrectos." ante un 401.
+
+**Por qué.** La API ya decide qué se puede decir. Por ejemplo, no revela si un email existe ni si la cuenta está bloqueada por intentos fallidos. Si el front tradujera los errores por su cuenta podría contar más de lo que la API quiso, o mostrar el texto técnico de una excepción.
+
+---
+
+## Sin zone.js y con OnPush en todos los componentes
+
+**Decisión.** La aplicación usa la detección de cambios por signals de Angular 22 (sin zone.js). ESLint exige `ChangeDetectionStrategy.OnPush` en cada componente.
+
+**Por qué.** Cada pantalla se vuelve a pintar solo cuando cambia un signal que lee o llega un evento suyo, no ante cualquier `setTimeout` de la página. Es más rápido y más predecible.
+
+**Trampa evitada.** En las pruebas, `fixture.whenStable()` no espera a las promesas propias del componente (un `submit` async). El helper `settle()` espera a que terminen antes de revisar la pantalla.

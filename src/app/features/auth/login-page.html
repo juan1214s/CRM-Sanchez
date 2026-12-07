@@ -1,0 +1,47 @@
+<section
+  class="flex flex-[1_1_420px] flex-col justify-between gap-10 bg-ink p-10 text-ground sm:p-14"
+  aria-label="Presentación"
+>
+  <div class="font-display text-xl font-bold">CRM Sánchez</div>
+  <div class="max-w-md">
+    <p class="font-display text-4xl leading-tight font-semibold tracking-tight">Cada cliente, con toda su historia.</p>
+    <p class="mt-4 text-base leading-relaxed text-[#e5d9cc]">
+      Compras, notas, tareas y campañas de tu empresa en un solo lugar.
+    </p>
+  </div>
+  <p class="text-[13px] text-[#cbbcad]">Tus datos solo los ve tu empresa.</p>
+</section>
+
+<div class="flex flex-[1_1_420px] items-center justify-center px-6 py-12">
+  <form class="flex w-full max-w-[400px] flex-col gap-[18px]" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div>
+      <h1 class="font-display text-[32px] font-semibold tracking-tight">Iniciar sesión</h1>
+      <p class="mt-1.5 text-sm text-muted">Entra con el email que usa tu empresa.</p>
+    </div>
+
+    @if (expired()) {
+      <app-alert kind="warning">Tu sesión terminó. Vuelve a entrar para continuar.</app-alert>
+    }
+    @if (error()) {
+      <app-alert>{{ error() }}</app-alert>
+    }
+
+    <label appLabel>
+      Email
+      <input appField type="email" formControlName="email" autocomplete="username" required />
+    </label>
+    <label appLabel>
+      Contraseña
+      <input appField type="password" formControlName="password" autocomplete="current-password" required />
+    </label>
+
+    <button appButton type="submit" class="!h-12" [disabled]="submitting()">
+      {{ submitting() ? 'Entrando…' : 'Entrar' }}
+    </button>
+
+    <p class="mt-2 border-t border-dashed border-line-strong pt-4 text-[13px] leading-relaxed text-muted">
+      ¿Olvidaste tu contraseña? Pide a un administrador de tu empresa un enlace nuevo desde
+      <strong class="text-ink">Equipo</strong>.
+    </p>
+  </form>
+</div>

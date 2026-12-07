@@ -1,0 +1,58 @@
+<div class="flex w-full max-w-[480px] flex-col gap-[18px] rounded-3xl border border-line bg-surface p-9">
+  <div class="font-display text-base font-bold text-muted">CRM Sánchez</div>
+
+  @if (!token) {
+    <h1 class="font-display text-[30px] font-semibold tracking-tight">Enlace incompleto</h1>
+    <p class="text-[15px] leading-relaxed text-soft">
+      Este enlace de invitación no trae el código. Pide a quien te invitó que te envíe uno nuevo desde
+      <strong class="text-ink">Equipo</strong>.
+    </p>
+  } @else {
+    <div>
+      <h1 class="font-display text-[30px] font-semibold tracking-tight">Te invitaron al equipo</h1>
+      <p class="mt-1.5 text-[15px] leading-relaxed text-soft">Crea tu contraseña para entrar al CRM.</p>
+    </div>
+
+    @if (error()) {
+      <app-alert>{{ error() }}</app-alert>
+    }
+
+    <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label appLabel>
+        Contraseña nueva
+        <input
+          appField
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          [attr.maxlength]="max"
+          aria-describedby="password-help"
+        />
+      </label>
+      <div id="password-help" class="flex flex-col gap-2">
+        <progress
+          class="h-1.5 w-full appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-sand [&::-webkit-progress-value]:bg-current"
+          [class]="ready() ? 'text-ok' : 'text-accent'"
+          [max]="min"
+          [value]="length()"
+          aria-hidden="true"
+        ></progress>
+        <span class="text-[13px]" [class]="ready() ? 'text-ok' : 'text-muted'">
+          @if (ready()) {
+            Lista: tiene al menos {{ min }} caracteres.
+          } @else {
+            Mínimo {{ min }} caracteres (llevas {{ length() }}).
+          }
+        </span>
+      </div>
+      <button appButton type="submit" class="!h-12" [disabled]="!ready() || submitting()">
+        {{ submitting() ? 'Guardando…' : 'Crear contraseña y entrar' }}
+      </button>
+    </form>
+
+    <p class="border-t border-dashed border-line-strong pt-4 text-[13px] leading-relaxed text-muted">
+      Una frase larga es más segura y más fácil de recordar que una clave corta con símbolos. El enlace sirve una
+      sola vez y vence a las 72 horas; si venció, pide uno nuevo a quien te invitó.
+    </p>
+  }
+</div>

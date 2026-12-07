@@ -1,0 +1,26 @@
+# CRM Sánchez (dashboard)
+
+Front en Angular 22 + Tailwind v4 del CRM multiempresa. La API vive en otro repositorio
+(`C:\Users\juan1\Desktop\crm-multiempresa`) y su documentación de rutas está en `docs/api` de ese repo.
+
+Diseño aprobado: opción C ("cálido, tarjetas y navegación superior"), lienzo en
+https://claude.ai/artifact/R3xzWcxeimW1bynNzxS6hf
+
+## Reglas
+- No avanzar de parte hasta que `npm run verify` pase (lint, check:security, pruebas, build, audit).
+- Nada de `innerHTML`, `bypassSecurityTrust`, `style="…"`, estilos de componente ni guardar datos en el
+  almacenamiento del navegador. Razones en `docs/seguridad.md`.
+- Cada decisión no obvia va en `docs/decisiones.md`; cada servicio y componente público lleva un comentario
+  que explica el porqué.
+- Las rutas del front no empiezan por `/api` ni `/auth` (los atiende la API).
+
+## Desarrollo local
+- API en `http://localhost:5207` (en esta máquina, base `crm` del contenedor `mi-postgres-local`).
+- `npm start` levanta el front en `http://localhost:4200` con `proxy.conf.json`.
+
+## Progreso
+- [x] Parte 1. Base y acceso: proyecto, estilos, barra superior, login, aceptar invitación, mi cuenta
+- [ ] Parte 2. Clientes: listado con filtros, alta y ficha completa
+- [ ] Parte 3. Operación: tareas y órdenes
+- [ ] Parte 4. Administración: webhooks, equipo y API keys
+- [ ] Parte 5. Pruebas de punta a punta (Playwright) contra la API local y cierre de documentación

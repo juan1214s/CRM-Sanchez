@@ -1,0 +1,28 @@
+<a
+  href="#contenido"
+  class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+  >Saltar al contenido</a
+>
+<header class="flex flex-wrap items-center gap-4 border-b border-line bg-surface px-5 py-4 sm:px-10">
+  <a routerLink="/clientes" class="font-display text-lg font-bold text-ink no-underline">{{ accountName() }}</a>
+  <nav aria-label="Principal" class="flex flex-1 flex-wrap gap-1">
+    @for (item of nav(); track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="bg-ink !text-surface"
+        ariaCurrentWhenActive="page"
+        class="rounded-full px-3.5 py-2 text-sm font-medium text-soft no-underline hover:bg-sand"
+        >{{ item.label }}</a
+      >
+    }
+  </nav>
+  <a
+    routerLink="/mi-cuenta"
+    [attr.aria-label]="'Mi cuenta: ' + email()"
+    class="flex size-10 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white no-underline"
+    >{{ initials() }}</a
+  >
+</header>
+<main id="contenido" tabindex="-1" class="flex-1 focus:outline-none">
+  <router-outlet />
+</main>

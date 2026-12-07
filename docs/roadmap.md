@@ -1,0 +1,40 @@
+# Hoja de ruta
+
+El dashboard se construye por partes. Cada parte termina con `npm run verify` en verde y un commit.
+
+## ✅ Parte 1. Base y acceso
+
+- Proyecto Angular 22 con Tailwind v4, ESLint con reglas de seguridad y accesibilidad, chequeo de seguridad propio y `npm audit`.
+- Tokens del diseño, fuentes servidas desde el propio sitio, piezas `appButton`, `appField`, `appLabel` y `app-alert`.
+- Sesión: `AuthSession`, guards `requireSession` / `requireAdmin` / `requireGuest` e interceptor de sesión vencida.
+- Pantallas: iniciar sesión, aceptar invitación, mi cuenta (cambiar contraseña y cerrar sesión), y la barra superior con navegación según el rol.
+- Las demás secciones muestran "en construcción".
+
+## Parte 2. Clientes
+
+- Listado en tarjetas con búsqueda, filtros (estado, etiqueta, tracking, gasto mínimo) y paginación. Cada tarjeta muestra total gastado, número de órdenes y última compra (campos que la API agregó al listado para esto).
+- Alta de cliente con tracking.
+- Ficha: datos, etiquetas, bloquear y desbloquear, consentimiento de marketing, direcciones, notas, línea de tiempo, órdenes y tareas del cliente.
+
+## Parte 3. Operación
+
+- Tareas: abiertas agrupadas por vencidas, hoy y próximas; hechas; crear y completar.
+- Órdenes: listado por estado, detalle con ítems y totales, cambio de estado.
+- Nombres de cliente en tareas y órdenes resueltos con una caché en memoria (la API solo devuelve `customerId`).
+
+## Parte 4. Administración
+
+- Webhooks: suscripciones, secreto que se muestra una vez y entregas.
+- Equipo (solo admin): invitar, cambiar rol, desactivar y dar un enlace nuevo. El front arma el enlace `/invitacion#token`.
+- API keys (solo admin): crear con nombre y permiso de solo lectura, key que se muestra una vez, revocar.
+
+## Parte 5. Cierre
+
+- Pruebas de punta a punta con Playwright contra la API local: login, invitación, alta de cliente y que un member no pueda entrar a API keys.
+- Prueba de que la CSP de producción no rompe nada.
+- Revisión final de la documentación.
+
+## Después
+
+- Despliegue en AWS (S3 + CloudFront con la política de encabezados de [`seguridad.md`](seguridad.md)), probablemente con Terraform.
+- CI que corra `npm run verify` en cada pull request.

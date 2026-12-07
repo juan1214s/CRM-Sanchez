@@ -1,1 +1,49 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Estilos globales. Es el único archivo CSS del proyecto: los componentes no tienen estilos
+ * propios y se pintan solo con clases de Tailwind (ver docs/decisiones.md).
+ *
+ * Las fuentes se sirven desde el propio sitio (paquetes @fontsource) y no desde Google Fonts:
+ * así la CSP no tiene que permitir otro origen y el navegador no le avisa a un tercero
+ * cada vez que alguien abre el CRM.
+ */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import 'tailwindcss';
+
+/* Tokens del diseño aprobado (opción C, cálido). Generan clases como bg-ground, text-ink o font-display. */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --color-ground: #fbf7f2; /* fondo de la página */
+  --color-surface: #fffdf9; /* tarjetas y paneles */
+  --color-sand: #f1e8de; /* fondo de chips y selectores */
+  --color-line: #ece2d6; /* bordes suaves */
+  --color-line-strong: #e3d6c7; /* bordes de campos */
+  --color-ink: #2b2320; /* texto principal y botones oscuros */
+  --color-soft: #5b4d46; /* texto secundario */
+  --color-muted: #6e5f57; /* ayudas y fechas */
+  --color-accent: #b4410e; /* acción principal */
+  --color-accent-strong: #8a3008; /* acción principal al pasar el puntero */
+  --color-ok: #1f6f5c;
+  --color-ok-soft: #e1efe8;
+  --color-danger: #a3321a;
+  --color-danger-soft: #fbe4dd;
+  --color-warn: #6b5310;
+  --color-warn-soft: #f6ecc9;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  /* Un foco siempre visible para quien navega con teclado. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
