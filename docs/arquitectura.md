@@ -7,7 +7,7 @@ Navegador ──► CloudFront (o Nginx) ──┬─► /api/*, /auth/*  ──
                                      └─► todo lo demás    ──► archivos del dashboard (S3)
 ```
 
-En desarrollo el papel de CloudFront lo hace el servidor de Angular con `proxy.conf.json`: `ng serve` sirve el front en el puerto 4200 y reenvía `/api/` y `/auth/` a la API en el 5207.
+En desarrollo el papel de CloudFront lo hace el servidor de Angular con `proxy.conf.mjs`: `ng serve` sirve el front en el puerto 4200 y reenvía `/api/` y `/auth/` a la API en el 5207.
 
 Por qué el mismo dominio y no dos: [`decisiones.md`](decisiones.md), "Front y API bajo el mismo origen".
 

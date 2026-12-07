@@ -20,7 +20,7 @@ Registro de las decisiones que no son obvias leyendo el código: qué elegí, qu
 
 **Por qué.** El proxy de desarrollo y CloudFront deciden por prefijo. `/api-keys` empieza por `/api`, así que el proxy la mandaría a la API y la pantalla nunca cargaría. `app.spec.ts` tiene una prueba que falla si una ruta del front usa esos prefijos.
 
-**Trampa evitada.** Las claves de `proxy.conf.json` llevan la barra final (`/api/`, `/auth/`) por la misma razón.
+**Trampa evitada.** Las claves de `proxy.conf.mjs` llevan la barra final (`/api/`, `/auth/`) por la misma razón.
 
 ---
 
@@ -245,3 +245,18 @@ Registro de las decisiones que no son obvias leyendo el código: qué elegí, qu
 **Decisión.** Las listas que vienen de un `rxResource` se leen con `hasValue() ? value() : []`.
 
 **Por qué.** Si la petición falla, `value()` lanza una excepción en vez de devolver `undefined`, y la plantilla entera deja de pintarse. Pasó con el filtro de etiquetas del listado de clientes: si `/api/tags` fallaba, "Más filtros" rompía la pantalla. Hay pruebas para los dos casos.
+
+---
+
+## Pruebas de punta a punta contra el build de producción, con la CSP documentada
+
+**Decisión.** Playwright prueba el build de producción servido por `scripts/serve-prod.mjs`. Ese servidor aplica los encabezados que lee del bloque de [`seguridad.md`](seguridad.md). Las pruebas corren contra una API de verdad, con una base `crm_e2e` aparte. Cada prueba crea su propia empresa, y cualquier error de consola la hace fallar.
+
+**Por qué.**
+- `ng serve` no aplica CSP: una política que rompe estilos o scripts solo se notaría en producción.
+- Leer los encabezados de la documentación evita tener dos copias que diverjan.
+- Una empresa por prueba las hace independientes del orden y de los datos previos.
+
+**Trampas evitadas.**
+- Correr las pruebas contra la API de trabajo llenaría esa base de empresas de prueba. La configuración se niega si `CRM_API_URL` apunta al puerto 5207.
+- `consoleGuard` no se apaga nunca. Una prueba que provoca un error a propósito lo declara con `allow`, así cualquier otro error sigue contando.

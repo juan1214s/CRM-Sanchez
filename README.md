@@ -46,12 +46,13 @@ y abre `http://localhost:4200/invitacion#<token>` para fijar la contraseña.
 
 | Script | Qué hace |
 |---|---|
-| `npm start` | Servidor de desarrollo con el proxy de `proxy.conf.json`. |
+| `npm start` | Servidor de desarrollo con el proxy de `proxy.conf.mjs`. |
 | `npm test` | Pruebas en modo observación. |
 | `npm run test:ci` | Pruebas una sola vez. |
 | `npm run lint` | ESLint sobre TypeScript y plantillas. |
 | `npm run check:security` | Busca construcciones peligrosas en `src` (ver `scripts/check-security.mjs`). |
-| `npm run verify` | Todo lo anterior, el build de producción y `npm audit`. Es lo que debe pasar antes de cada commit. |
+| `npm run verify` | Todo lo anterior, los tipos de `e2e`, el build de producción y `npm audit`. Es lo que debe pasar antes de cada commit. |
+| `npm run e2e` | Pruebas de punta a punta con Playwright: build de producción, CSP real y una API contra una base de pruebas. Necesita `CRM_API_URL` y `CRM_ADMIN_KEY`; pasos en [`e2e/README.md`](e2e/README.md). |
 
 ## Estructura
 

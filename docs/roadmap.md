@@ -33,10 +33,10 @@ El dashboard se construye por partes. Cada parte termina con `npm run verify` en
 - Se retiró la página "en construcción": ya no queda ninguna sección sin hacer.
 - Webhooks pasó a ser solo de admin, en la API (rama `feature/webhooks-solo-admin`) y en el front (ver [`seguridad.md`](seguridad.md)).
 
-## Parte 5. Cierre
+## Parte 5. Cierre (hecha)
 
-- Pruebas de punta a punta con Playwright contra la API local: login, invitación, alta de cliente y que un member no pueda entrar a API keys.
-- Prueba de que la CSP de producción no rompe nada.
+- Pruebas de punta a punta con Playwright contra una API de verdad y una base aparte: acceso, clientes, roles, administración (ver [`e2e/README.md`](../e2e/README.md)).
+- El build de producción se prueba con la CSP y los encabezados de [`seguridad.md`](seguridad.md); cualquier violación hace fallar la prueba.
 - Revisión final de la documentación.
 
 ## Después
