@@ -18,7 +18,9 @@ https://claude.ai/artifact/R3xzWcxeimW1bynNzxS6hf
 - API en `http://localhost:5207` (en esta máquina, base `crm` del contenedor `mi-postgres-local`).
 - El listado de clientes usa `ordersCount`, `totalSpent` y `lastOrderAt` del listado, que están en la rama
   `feature/resumen-de-gasto-en-clientes` de la API (con push, sin merge a `main` todavía).
-- `npm start` levanta el front en `http://localhost:4200` con `proxy.conf.mjs`.
+- Webhooks como sección solo de admin depende de la rama `feature/webhooks-solo-admin` de la API (sin merge a `main` todavía).
+- `npm start` levanta el front en `http://localhost:4200` con `proxy.conf.mjs` (`CRM_API_URL` cambia la API).
+- Pruebas de punta a punta: `npm run e2e` contra una API en otro puerto y la base `crm_e2e` (ver `e2e/README.md`).
 
 ## Progreso
 - [x] Parte 1. Base y acceso: proyecto, estilos, barra superior, login, aceptar invitación, mi cuenta
