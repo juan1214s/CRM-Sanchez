@@ -1,0 +1,40 @@
+<div class="flex flex-wrap items-center gap-1.5">
+  @for (tag of customer().tags; track tag) {
+    <span class="inline-flex items-center gap-1 rounded-full bg-sand py-1 pr-1 pl-2.5 text-xs font-medium">
+      {{ tag }}
+      <button
+        type="button"
+        class="flex size-5 cursor-pointer items-center justify-center rounded-full text-soft hover:bg-line-strong"
+        [attr.aria-label]="'Quitar etiqueta ' + tag"
+        [disabled]="busy()"
+        (click)="remove(tag)"
+      >
+        ×
+      </button>
+    </span>
+  }
+  @if (adding()) {
+    <form class="inline-flex items-center gap-1" (submit)="$event.preventDefault(); add(tagInput)">
+      <input
+        #tagInput
+        class="h-7 w-32 rounded-full border border-line-strong bg-white px-2.5 text-xs"
+        aria-label="Nombre de la etiqueta"
+        placeholder="vip"
+        [attr.maxlength]="maxLength"
+        (keydown.escape)="adding.set(false)"
+      />
+      <button type="submit" class="h-7 cursor-pointer rounded-full bg-ink px-2.5 text-xs font-semibold text-surface" [disabled]="busy()">Agregar</button>
+    </form>
+  } @else {
+    <button
+      type="button"
+      class="h-7 cursor-pointer rounded-full border border-dashed border-[#c9b8a6] px-2.5 text-xs font-medium text-soft hover:bg-sand"
+      (click)="adding.set(true)"
+    >
+      + Etiqueta
+    </button>
+  }
+  @if (error()) {
+    <span role="alert" class="w-full text-xs text-danger">{{ error() }}</span>
+  }
+</div>

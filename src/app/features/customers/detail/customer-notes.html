@@ -1,0 +1,33 @@
+<form class="flex flex-col gap-2" (submit)="$event.preventDefault(); save()">
+  <textarea
+    appField
+    rows="3"
+    class="!h-auto py-2.5"
+    aria-label="Nueva nota"
+    placeholder="Escribe una nota sobre este cliente"
+    [formControl]="body"
+    [attr.maxlength]="maxLength"
+  ></textarea>
+  @if (error()) {
+    <p role="alert" class="text-[13px] text-danger">{{ error() }}</p>
+  }
+  <button appButton type="submit" class="!h-10 self-end" [disabled]="saving() || !body.value.trim()">
+    {{ saving() ? 'Guardando…' : 'Agregar nota' }}
+  </button>
+</form>
+
+<ul class="mt-4 flex flex-col gap-3">
+  @for (note of customer().notes; track note.id) {
+    <li class="rounded-xl bg-ground p-3.5">
+      <p class="text-sm break-words whitespace-pre-line">{{ note.body }}</p>
+      <p class="mt-1.5 text-xs text-muted">
+        {{ note.createdAt | date: 'd MMM y, h:mm a' }}
+        @if (note.author) {
+          · {{ note.author }}
+        }
+      </p>
+    </li>
+  } @empty {
+    <li class="text-sm text-muted">Todavía no hay notas.</li>
+  }
+</ul>

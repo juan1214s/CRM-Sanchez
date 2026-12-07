@@ -1,0 +1,170 @@
+<div class="flex flex-wrap gap-7 px-5 py-8 sm:px-10">
+  <section class="flex min-w-0 flex-[999_1_560px] flex-col gap-[18px]" aria-labelledby="titulo-clientes">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 id="titulo-clientes" class="font-display text-[34px] font-semibold tracking-tight">Clientes</h1>
+        <p class="mt-1 text-sm text-muted">Busca, filtra y abre la historia de cada persona.</p>
+      </div>
+      <a appButton routerLink="/clientes/nuevo">Nuevo cliente</a>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <input
+        appField
+        type="search"
+        class="!h-[42px] flex-[1_1_260px] !rounded-full !bg-surface !px-[18px]"
+        aria-label="Buscar clientes por nombre o email"
+        placeholder="Buscar por nombre o email"
+        maxlength="200"
+        [value]="draft()"
+        (input)="onType($any($event.target).value)"
+      />
+      <div role="group" aria-label="Estado" class="flex rounded-full bg-sand p-1">
+        @for (option of statusOptions; track option.value) {
+          <button
+            type="button"
+            class="h-[34px] cursor-pointer rounded-full px-3.5 text-[13px] font-semibold text-ink"
+            [class.bg-surface]="(search().status ?? '') === option.value"
+            [attr.aria-pressed]="(search().status ?? '') === option.value"
+            (click)="pickStatus(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+      <button
+        type="button"
+        class="h-[42px] cursor-pointer rounded-full border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-sand"
+        [attr.aria-expanded]="filtersOpen()"
+        aria-controls="mas-filtros"
+        (click)="filtersOpen.set(!filtersOpen())"
+      >
+        Más filtros
+        @if (extraCount() > 0) {
+          <span class="ml-1 rounded-full bg-ink px-2 py-0.5 text-[11px] text-surface">{{ extraCount() }}</span>
+        }
+      </button>
+    </div>
+
+    @if (filtersOpen()) {
+      <form
+        id="mas-filtros"
+        class="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4"
+        (submit)="$event.preventDefault(); applyExtra(tagSel.value, trackKey.value, trackValue.value, spent.value)"
+      >
+        <label appLabel>
+          Etiqueta
+          <select appField #tagSel>
+            <option value="">Cualquiera</option>
+            @for (t of tags.value() ?? []; track t.id) {
+              <option [value]="t.name" [selected]="t.name === search().tag">{{ t.name }}</option>
+            }
+          </select>
+        </label>
+        <label appLabel>
+          Clave de tracking
+          <input appField #trackKey placeholder="utm_source" maxlength="50" [value]="search().trackingKey ?? ''" />
+        </label>
+        <label appLabel>
+          Valor de tracking
+          <input appField #trackValue placeholder="instagram" maxlength="500" [value]="search().trackingValue ?? ''" />
+        </label>
+        <label appLabel>
+          Gasto mínimo
+          <input appField #spent type="number" min="0" step="1" inputmode="numeric" [value]="search().minSpent ?? ''" />
+        </label>
+        <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-4">
+          <button appButton type="submit" class="!h-10">Aplicar filtros</button>
+          @if (extraCount() > 0) {
+            <button appButton variant="quiet" type="button" class="!h-10" (click)="clearExtra()">Quitar filtros</button>
+          }
+          <span class="text-xs text-muted">El tracking filtra por la pareja exacta: clave y valor.</span>
+        </div>
+      </form>
+    }
+
+    @if (error()) {
+      <app-alert>
+        {{ error() }}
+        <button type="button" class="ml-2 cursor-pointer font-semibold underline" (click)="customers.reload()">Reintentar</button>
+      </app-alert>
+    }
+
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3.5" [attr.aria-busy]="customers.isLoading()">
+      @if (result(); as page) {
+        @for (c of page.items; track c.id) {
+          <a
+            [routerLink]="['/clientes', c.id]"
+            class="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-[18px] text-ink no-underline hover:border-line-strong hover:shadow-sm"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="flex size-10 shrink-0 items-center justify-center rounded-xl font-display font-semibold"
+                [class]="tone(c)"
+                aria-hidden="true"
+              >
+                {{ initials(c) }}
+              </div>
+              <div class="min-w-0">
+                <div class="truncate text-[15px] font-semibold">{{ name(c) }}</div>
+                <div class="truncate text-[13px] text-muted">{{ c.email }}</div>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-display text-xl font-semibold">{{ c.totalSpent | money }}</span>
+              @if (c.status === 'blocked') {
+                <span class="text-xs font-semibold text-danger">Bloqueado</span>
+              } @else {
+                <span class="text-xs font-medium text-muted">
+                  {{ c.ordersCount === 0 ? 'Sin órdenes' : c.ordersCount === 1 ? '1 orden' : c.ordersCount + ' órdenes' }}
+                </span>
+              }
+            </div>
+            <div class="border-t border-dashed border-line-strong pt-2.5 text-[13px] text-soft">
+              @if (c.lastOrderAt) {
+                Última compra: {{ c.lastOrderAt | date: 'd MMM y' }}
+              } @else {
+                Cliente desde {{ c.createdAt | date: 'd MMM y' }}
+              }
+            </div>
+          </a>
+        } @empty {
+          <div class="col-span-full rounded-2xl border border-dashed border-line-strong p-10 text-center">
+            @if (page.total === 0 && !search().text && !search().status && extraCount() === 0 && search().page === 1) {
+              <p class="font-display text-xl font-semibold">Todavía no hay clientes</p>
+              <p class="mt-1 text-sm text-muted">Crea el primero o conecta tu tienda con una API key.</p>
+            } @else {
+              <p class="font-display text-xl font-semibold">Ningún cliente coincide</p>
+              <p class="mt-1 text-sm text-muted">Prueba con otra búsqueda o quita algún filtro.</p>
+            }
+          </div>
+        }
+      } @else if (customers.isLoading()) {
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="h-[150px] animate-pulse rounded-2xl border border-line bg-surface" aria-hidden="true"></div>
+        }
+      }
+    </div>
+
+    @if (result(); as page) {
+      @if (page.total > 0) {
+        <nav aria-label="Páginas" class="flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted">
+          <span>Página {{ page.page }} de {{ pages() }} · {{ page.total }} {{ page.total === 1 ? 'cliente' : 'clientes' }}</span>
+          <div class="flex gap-2">
+            <button appButton variant="quiet" type="button" class="!h-[38px]" [disabled]="page.page <= 1" (click)="goToPage(page.page - 1)">
+              Anterior
+            </button>
+            <button appButton variant="secondary" type="button" class="!h-[38px]" [disabled]="page.page >= pages()" (click)="goToPage(page.page + 1)">
+              Siguiente
+            </button>
+          </div>
+        </nav>
+      }
+    }
+  </section>
+
+  <aside class="flex flex-[1_1_280px] flex-col gap-4 lg:max-w-[340px]" aria-label="Resumen del día">
+    <app-today-tasks-panel />
+    <app-latest-orders-panel />
+  </aside>
+</div>

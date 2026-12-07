@@ -103,3 +103,59 @@ Registro de las decisiones que no son obvias leyendo el código: qué elegí, qu
 **Por qué.** Cada pantalla se vuelve a pintar solo cuando cambia un signal que lee o llega un evento suyo, no ante cualquier `setTimeout` de la página. Es más rápido y más predecible.
 
 **Trampa evitada.** En las pruebas, `fixture.whenStable()` no espera a las promesas propias del componente (un `submit` async). El helper `settle()` espera a que terminen antes de revisar la pantalla.
+
+**Otra trampa evitada.** Con `resource`, Angular no se considera estable mientras haya una petición sin responder, así que `whenStable()` se queda esperando para siempre si la prueba todavía no respondió la petición falsa. Las pantallas que cargan datos se prueban con `render()`, que deja correr las promesas y vuelve a pintar sin esperar estabilidad.
+
+---
+
+## Los filtros del listado viven en la URL
+
+**Decisión.** Búsqueda, estado, etiqueta, tracking, gasto mínimo y página son query params (`/clientes?text=ana&page=2`). Cambiar un filtro es navegar. Al escribir en el buscador se espera 300 ms y se reemplaza la entrada del historial en vez de agregar una por letra.
+
+**Por qué.** Al volver de la ficha de un cliente, el listado está como se dejó. Una recarga no pierde la búsqueda y un enlace se puede pasar a otra persona del equipo.
+
+**Descartado.** Guardar los filtros en un servicio: se pierden al recargar, y el botón "atrás" no los respeta.
+
+**Trampa evitada.** La URL la puede escribir cualquiera. `toCustomerSearch()` descarta lo que la API rechazaría (`status=borrado`, `minSpent=-1`, `page=x`) para que un enlace viejo o editado a mano muestre el listado en vez de un error.
+
+---
+
+## Las fachadas HTTP viven en core/data, no en cada sección
+
+**Decisión.** `CustomersApi`, `TasksApi` y `OrdersApi` están en `core/data`, una por recurso de la API.
+
+**Por qué.** El listado de clientes muestra tareas ("Para hoy") y órdenes ("Últimas órdenes"), y la ficha muestra las tareas del cliente. Si cada fachada viviera en su sección, Clientes importaría de Tareas y de Órdenes, y la regla "una sección no importa de otra" se rompería.
+
+---
+
+## La ficha se reemplaza con la respuesta de cada acción
+
+**Decisión.** Bloquear, editar, cambiar el tracking o el consentimiento usan la ficha que devuelve la API para reemplazar la que se muestra. Para etiquetas y notas, que devuelven otra cosa, se arma la ficha nueva a partir de la anterior. Agregar una dirección vuelve a pedir la ficha.
+
+**Por qué.** Lo que se ve es lo que la API guardó, no lo que el front supone que guardó (la API normaliza: etiquetas en minúsculas, país en mayúsculas). Pedir la ficha entera después de cada clic sería una petición de más.
+
+**Trampa evitada.** Una dirección nueva marcada como predeterminada le quita esa marca a otra del mismo tipo. Sumarla a la lista local dejaría dos predeterminadas en pantalla; por eso ahí sí se vuelve a pedir la ficha.
+
+---
+
+## El consentimiento del alta va en un segundo paso
+
+**Decisión.** La API no recibe el consentimiento en `POST /api/customers`. Si se marca en el formulario, después del alta se llama a `PUT /api/customers/{id}/consent`. Si ese segundo paso falla, igual se abre la ficha, con un aviso para marcarlo ahí.
+
+**Por qué.** En ese punto el cliente ya existe. Dejar a la persona en el formulario con un error la llevaría a enviarlo otra vez y a recibir un 409 por email repetido.
+
+---
+
+## Eliminar pide confirmación en la misma pantalla
+
+**Decisión.** "Eliminar" muestra una franja de confirmación (`role="alertdialog"`) con el nombre del cliente. No se usa `confirm()` del navegador.
+
+**Por qué.** `confirm()` no se puede adaptar al diseño ni explicar qué pasa con el historial, y bloquea toda la página. La franja dice que el borrado es lógico: el cliente desaparece pero su historia se conserva.
+
+---
+
+## El panel "Para hoy" filtra en el navegador
+
+**Decisión.** La API no filtra tareas por fecha límite. El panel pide hasta 100 tareas abiertas y se queda con las vencidas o que vencen hoy.
+
+**Por qué.** Es una sola petición y alcanza para una empresa pequeña o mediana. Si alguna vez hay más de 100 tareas abiertas, el panel puede omitir alguna; la sección Tareas (parte 3) las muestra todas. Si eso pasa seguido, el arreglo es un filtro `dueBefore` en la API, no paginar aquí.

@@ -1,0 +1,35 @@
+@if (events.error() && items().length === 0) {
+  <p class="text-sm text-muted">
+    No pudimos cargar la línea de tiempo.
+    <button type="button" class="cursor-pointer font-semibold text-accent underline" (click)="events.reload()">Reintentar</button>
+  </p>
+} @else {
+  <ol class="flex flex-col" [attr.aria-busy]="events.isLoading()">
+    @for (item of items(); track item.id) {
+      @let view = describe(item);
+      <li class="relative flex gap-3.5 pb-[18px] last:pb-0">
+        <span class="mt-1.5 size-2.5 shrink-0 rounded-full" [class]="dot[view.tone]" aria-hidden="true"></span>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-baseline gap-x-2.5">
+            <span class="text-sm font-semibold">{{ view.title }}</span>
+            <time class="text-xs text-muted" [attr.datetime]="item.createdAt">{{ item.createdAt | date: 'd MMM y, h:mm a' }}</time>
+          </div>
+          @if (view.detail) {
+            <p class="mt-0.5 text-[13px] break-words text-soft">{{ view.detail }}</p>
+          }
+        </div>
+      </li>
+    } @empty {
+      @if (!events.isLoading()) {
+        <li class="text-sm text-muted">Todavía no hay eventos.</li>
+      }
+    }
+  </ol>
+  @if (events.isLoading()) {
+    <p class="mt-3 text-sm text-muted">Cargando…</p>
+  } @else if (hasMore()) {
+    <button type="button" class="mt-4 cursor-pointer text-sm font-semibold text-accent hover:text-accent-strong" (click)="page.set(page() + 1)">
+      Ver más
+    </button>
+  }
+}

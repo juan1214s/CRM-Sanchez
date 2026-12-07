@@ -7,6 +7,7 @@ Igual que la API, es un proyecto de portafolio: cada decisión está explicada e
 ## Qué tiene
 
 - **Sesión por cookie HttpOnly.** El front nunca ve ni guarda un token: la cookie `crm_session` la pone la API y el navegador la envía sola. Al recargar se pregunta a `GET /api/me`.
+- **Clientes.** Listado en tarjetas con búsqueda y filtros que viven en la URL, alta con origen y consentimiento, y una ficha con línea de tiempo, notas, órdenes, tareas, direcciones y etiquetas.
 - **Roles.** Un `member` no ve Equipo ni API keys; un `admin` sí. La API vuelve a comprobarlo en cada petición.
 - **Invitaciones por enlace.** El token viaja en el fragmento (`/invitacion#inv_…`), que el navegador nunca envía al servidor, y se borra de la barra de direcciones al leerlo.
 - **Seguridad revisada en cada build.** CSP estricta sin estilos ni scripts inline, ESLint con reglas de seguridad y accesibilidad, un chequeo propio que prohíbe `innerHTML`, `bypassSecurityTrust` y guardar datos en el navegador, y `npm audit` sin vulnerabilidades.
@@ -54,10 +55,10 @@ y abre `http://localhost:4200/invitacion#<token>` para fijar la contraseña.
 
 ```
 src/app/
-  core/        sesión, guards, interceptor y contratos de la API
-  shared/      piezas de interfaz (botón, campo, alerta) y reglas compartidas
+  core/        sesión, guards, interceptor, contratos de la API y fachadas HTTP (core/data)
+  shared/      piezas de interfaz (botón, campo, alerta), formatos y reglas compartidas
   layout/      marco con la barra superior
-  features/    una carpeta por sección: auth, account, y las que vienen
+  features/    una carpeta por sección: auth, account, customers, y las que vienen
   testing/     datos falsos para las pruebas
 docs/          arquitectura, decisiones, seguridad y hoja de ruta
 scripts/       chequeos que corren en `npm run verify`

@@ -1,0 +1,24 @@
+<section class="rounded-2xl bg-ink p-[18px] text-ground" aria-labelledby="ultimas-ordenes">
+  <div class="mb-3 flex items-baseline justify-between">
+    <h2 id="ultimas-ordenes" class="font-display text-lg font-semibold">Últimas órdenes</h2>
+    <a routerLink="/ordenes" class="text-[13px] text-[#f4b68f] hover:text-white">Ver todas</a>
+  </div>
+  @if (orders.hasValue()) {
+    <ul class="flex flex-col gap-2.5 text-sm">
+      @for (o of orders.value().items; track o.id) {
+        <li>
+          <a [routerLink]="['/clientes', o.customerId]" class="flex justify-between gap-3 text-ground no-underline hover:underline">
+            <span class="min-w-0 truncate">{{ o.externalId }} · {{ label[o.status] }}</span>
+            <span class="shrink-0">{{ o.total | money: o.currency }}</span>
+          </a>
+        </li>
+      } @empty {
+        <li class="text-[#cbbcad]">Todavía no hay órdenes.</li>
+      }
+    </ul>
+  } @else if (orders.error()) {
+    <p class="text-sm text-[#cbbcad]">No pudimos cargar las órdenes.</p>
+  } @else {
+    <p class="text-sm text-[#cbbcad]">Cargando…</p>
+  }
+</section>

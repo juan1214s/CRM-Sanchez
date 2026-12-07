@@ -1,0 +1,21 @@
+<form class="grid grid-cols-1 gap-3 border-t border-dashed border-line-strong pt-4 sm:grid-cols-3" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <label appLabel>
+    Nombre
+    <input appField formControlName="firstName" autocomplete="off" [attr.maxlength]="limits.name" />
+  </label>
+  <label appLabel>
+    Apellido
+    <input appField formControlName="lastName" autocomplete="off" [attr.maxlength]="limits.name" />
+  </label>
+  <label appLabel>
+    Teléfono
+    <input appField type="tel" formControlName="phone" autocomplete="off" [attr.maxlength]="limits.phone" />
+  </label>
+  @if (error()) {
+    <app-alert class="sm:col-span-3">{{ error() }}</app-alert>
+  }
+  <div class="flex justify-end gap-2 sm:col-span-3">
+    <button appButton variant="quiet" type="button" class="!h-10" (click)="cancelled.emit()">Cancelar</button>
+    <button appButton type="submit" class="!h-10" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Guardar' }}</button>
+  </div>
+</form>

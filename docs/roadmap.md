@@ -10,11 +10,12 @@ El dashboard se construye por partes. Cada parte termina con `npm run verify` en
 - Pantallas: iniciar sesión, aceptar invitación, mi cuenta (cambiar contraseña y cerrar sesión), y la barra superior con navegación según el rol.
 - Las demás secciones muestran "en construcción".
 
-## Parte 2. Clientes
+## ✅ Parte 2. Clientes
 
-- Listado en tarjetas con búsqueda, filtros (estado, etiqueta, tracking, gasto mínimo) y paginación. Cada tarjeta muestra total gastado, número de órdenes y última compra (campos que la API agregó al listado para esto).
-- Alta de cliente con tracking.
-- Ficha: datos, etiquetas, bloquear y desbloquear, consentimiento de marketing, direcciones, notas, línea de tiempo, órdenes y tareas del cliente.
+- Listado en tarjetas con búsqueda, filtros (estado, etiqueta, tracking, gasto mínimo) y paginación, todo en la URL. Cada tarjeta muestra total gastado, número de órdenes y última compra (campos que la API agregó al listado para esto). Al lado, los paneles "Para hoy" y "Últimas órdenes".
+- Alta de cliente con tracking y consentimiento.
+- Ficha: datos editables, etiquetas, bloquear y desbloquear, eliminar con confirmación, consentimiento de marketing, direcciones, origen (tracking), notas, línea de tiempo con "Ver más", órdenes y tareas del cliente.
+- Fachadas `CustomersApi`, `TasksApi` y `OrdersApi` en `core/data`, que reutilizan las partes 3 y 4.
 
 ## Parte 3. Operación
 

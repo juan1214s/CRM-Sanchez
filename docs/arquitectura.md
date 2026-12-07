@@ -15,11 +15,12 @@ Por qué el mismo dominio y no dos: [`decisiones.md`](decisiones.md), "Front y A
 
 | Carpeta | Qué va ahí | Puede importar de |
 |---|---|---|
-| `core/api` | Contratos de la API (interfaces que copian los DTO) y la lectura de errores ProblemDetails. | nada |
+| `core/api` | Contratos de la API (interfaces que copian los DTO, con sus límites), paginación y la lectura de errores ProblemDetails. | nada |
 | `core/auth` | Estado de la sesión (`AuthSession`), guards, interceptor y validación de `returnUrl`. | `core/api` |
-| `shared` | Piezas de interfaz sin estado (`AppButton`, `AppField`, `AppAlert`) y reglas compartidas (contraseñas, iniciales). | `core` |
+| `core/data` | Una fachada HTTP por recurso de la API: `CustomersApi`, `TasksApi`, `OrdersApi`. Son de `core` porque varias secciones las usan (el listado de clientes muestra tareas y órdenes). | `core/api` |
+| `shared` | Piezas de interfaz sin estado (`AppButton`, `AppField`, `AppAlert`), formatos (`money`, textos de estados) y reglas compartidas (contraseñas, iniciales). | `core` |
 | `layout` | El marco de las pantallas con sesión: barra superior y navegación. | `core`, `shared` |
-| `features/<sección>` | Pantallas de cada sección y, desde la parte 2, su servicio de datos. | `core`, `shared` |
+| `features/<sección>` | Pantallas de cada sección y la lógica que solo ella usa (por ejemplo, `customer-filters.ts`). | `core`, `shared` |
 | `testing` | Datos falsos y helpers para las pruebas. Ningún archivo de la app lo importa. | `core` |
 
 Una sección nunca importa de otra sección. Si dos la necesitan, la pieza sube a `shared` o a `core`.
@@ -43,6 +44,17 @@ Ejemplo: cambiar la contraseña en Mi cuenta.
 3. La petición atraviesa `sessionExpiredInterceptor`. Si la API responde 401, la sesión dejó de servir (venció, otro navegador cambió la contraseña o un admin quitó el acceso): se olvida la sesión y se va al login con `?expirada=1`.
 4. Cualquier otro error llega a la pantalla, que lo convierte en texto con `problemMessage()`: usa el `title` del ProblemDetails de la API, que ya está escrito para personas, o un mensaje genérico. Nunca muestra el texto técnico de una excepción.
 
+## Recorrido de una lectura
+
+Ejemplo: el listado de clientes filtrado por `/clientes?status=blocked&page=2`.
+
+1. El router entrega los query params como inputs de `CustomersListPage` (`withComponentInputBinding`).
+2. `toCustomerSearch()` los valida: un estado desconocido, un gasto negativo o una página que no es número se ignoran, porque la URL la puede escribir cualquiera y la API respondería 400.
+3. Un `rxResource` lee ese filtro y llama a `CustomersApi.list()`. Si el filtro cambia mientras una petición sigue en curso, la anterior se cancela y su respuesta nunca llega a la pantalla.
+4. Cambiar un filtro no toca el estado: navega a la misma ruta con otros query params, y el paso 1 se repite. Así la búsqueda sobrevive a una recarga, el botón "atrás" funciona y el enlace se puede compartir.
+
+En la ficha de un cliente, la página guarda la ficha en un signal y cada bloque (etiquetas, tracking, consentimiento…) emite la ficha nueva que devolvió la API. Como cambia `updatedAt`, la línea de tiempo se recarga sola y muestra el evento que se acaba de crear.
+
 ## Estado
 
 No hay librería de estado. Cada pantalla guarda lo suyo en signals, y lo compartido (la sesión) vive en un servicio `providedIn: 'root'` que expone signals de solo lectura. Si una sección necesita compartir más (por ejemplo, el nombre de los clientes entre Tareas y Órdenes), tendrá su propio servicio con caché en memoria.
@@ -59,7 +71,9 @@ Lo que se repite se vuelve una directiva sobre el elemento nativo (`<button appB
 
 | Patrón | Dónde | Por qué |
 |---|---|---|
-| Fachada | `AuthSession` y, desde la parte 2, un servicio por sección | Las pantallas no conocen URLs ni HTTP; cambiar una ruta de la API toca un solo archivo. |
+| Fachada | `AuthSession`, `CustomersApi`, `TasksApi`, `OrdersApi` | Las pantallas no conocen URLs ni HTTP; cambiar una ruta de la API toca un solo archivo. |
+| Recurso reactivo | `rxResource` en listados y fichas | La carga depende de signals (filtros, id); cancela la petición vieja y expone carga, error y valor sin código a mano. |
+| Componentes contenedor y de presentación | `CustomerDetailPage` y sus bloques | La página tiene la ficha; cada bloque recibe la ficha y emite la nueva. Un bloque no sabe de los demás. |
 | Interceptor (cadena de responsabilidad) | `sessionExpiredInterceptor` | La reacción a una sesión vencida es la misma en todas las pantallas y no se repite en cada una. |
 | Guard | `requireSession`, `requireAdmin`, `requireGuest` | Decide qué pantalla se muestra antes de cargarla. |
 | Directiva de atributo | `AppButton`, `AppField`, `AppLabel` | Reutiliza el estilo sin esconder el elemento nativo. |

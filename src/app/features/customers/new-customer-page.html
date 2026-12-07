@@ -1,0 +1,83 @@
+<div class="mx-auto flex w-full max-w-[920px] flex-col gap-[18px] px-5 py-6 sm:px-10">
+  <a routerLink="/clientes" class="text-sm text-accent no-underline hover:text-accent-strong">← Clientes</a>
+  <div>
+    <h1 class="font-display text-[34px] font-semibold tracking-tight">Nuevo cliente</h1>
+    <p class="mt-1 text-sm text-muted">Solo el email es obligatorio. Lo demás se puede completar después.</p>
+  </div>
+
+  <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="grid grid-cols-1 gap-4 rounded-[20px] border border-line bg-surface p-[22px] sm:grid-cols-2" aria-labelledby="contacto">
+      <h2 id="contacto" class="font-display text-lg font-semibold sm:col-span-2">Contacto</h2>
+      <label appLabel class="sm:col-span-2">
+        Email *
+        <input
+          appField
+          type="email"
+          formControlName="email"
+          autocomplete="off"
+          [attr.maxlength]="limits.email"
+          [attr.aria-invalid]="emailInvalid()"
+          aria-describedby="email-ayuda"
+        />
+        <span id="email-ayuda" class="font-normal text-muted">Es único en tu empresa: no puede haber dos clientes con el mismo email.</span>
+      </label>
+      <label appLabel>
+        Nombre
+        <input appField formControlName="firstName" autocomplete="off" [attr.maxlength]="limits.name" />
+      </label>
+      <label appLabel>
+        Apellido
+        <input appField formControlName="lastName" autocomplete="off" [attr.maxlength]="limits.name" />
+      </label>
+      <label appLabel>
+        Teléfono
+        <input appField type="tel" formControlName="phone" autocomplete="off" placeholder="+57 300 000 0000" [attr.maxlength]="limits.phone" />
+      </label>
+      <label class="flex min-h-11 items-center gap-2.5 self-end text-sm font-medium">
+        <input type="checkbox" formControlName="marketingConsent" class="size-5 accent-ok" />
+        Acepta recibir marketing
+      </label>
+    </section>
+
+    <section class="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-[22px]" aria-labelledby="origen">
+      <div>
+        <h2 id="origen" class="font-display text-lg font-semibold">Origen (tracking)</h2>
+        <p class="mt-1 text-[13px] text-muted">Datos de la campaña que trajo a esta persona. Hasta {{ limits.trackingKeys }} pares.</p>
+      </div>
+      <div formArrayName="tracking" class="flex flex-col gap-2.5">
+        @for (pair of pairs.controls; track pair; let i = $index) {
+          <div class="grid grid-cols-[1fr_1fr_44px] items-center gap-2.5" [formGroupName]="i">
+            <input appField formControlName="key" placeholder="utm_source" [attr.aria-label]="'Clave ' + (i + 1)" [attr.maxlength]="limits.trackingKey" />
+            <input appField formControlName="value" placeholder="instagram" [attr.aria-label]="'Valor ' + (i + 1)" [attr.maxlength]="limits.trackingValue" />
+            <button
+              type="button"
+              class="h-[42px] w-11 cursor-pointer rounded-xl border border-line-strong bg-surface text-lg text-soft hover:bg-sand"
+              [attr.aria-label]="'Quitar par ' + (i + 1)"
+              (click)="removePair(i)"
+            >
+              ×
+            </button>
+          </div>
+        }
+      </div>
+      @if (pairs.length < limits.trackingKeys) {
+        <button
+          type="button"
+          class="h-[38px] cursor-pointer self-start rounded-full border border-dashed border-[#c9b8a6] px-4 text-[13px] font-semibold text-soft hover:bg-sand"
+          (click)="addPair()"
+        >
+          + Agregar par
+        </button>
+      }
+    </section>
+
+    @if (error()) {
+      <app-alert>{{ error() }}</app-alert>
+    }
+
+    <div class="flex justify-end gap-2.5">
+      <a appButton variant="quiet" routerLink="/clientes">Cancelar</a>
+      <button appButton type="submit" [disabled]="saving()">{{ saving() ? 'Creando…' : 'Crear cliente' }}</button>
+    </div>
+  </form>
+</div>

@@ -16,11 +16,13 @@ https://claude.ai/artifact/R3xzWcxeimW1bynNzxS6hf
 
 ## Desarrollo local
 - API en `http://localhost:5207` (en esta máquina, base `crm` del contenedor `mi-postgres-local`).
+- El listado de clientes usa `ordersCount`, `totalSpent` y `lastOrderAt` del listado, que están en la rama
+  `feature/resumen-de-gasto-en-clientes` de la API (con push, sin merge a `main` todavía).
 - `npm start` levanta el front en `http://localhost:4200` con `proxy.conf.json`.
 
 ## Progreso
 - [x] Parte 1. Base y acceso: proyecto, estilos, barra superior, login, aceptar invitación, mi cuenta
-- [ ] Parte 2. Clientes: listado con filtros, alta y ficha completa
+- [x] Parte 2. Clientes: listado con filtros, alta y ficha completa
 - [ ] Parte 3. Operación: tareas y órdenes
 - [ ] Parte 4. Administración: webhooks, equipo y API keys
 - [ ] Parte 5. Pruebas de punta a punta (Playwright) contra la API local y cierre de documentación

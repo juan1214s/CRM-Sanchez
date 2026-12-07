@@ -31,7 +31,22 @@ export const routes: Routes = [
         title: 'Mi cuenta · CRM Sánchez',
         loadComponent: () => import('./features/account/my-account-page').then((m) => m.MyAccountPage),
       },
-      comingSoon('clientes', 'Clientes'),
+      {
+        path: 'clientes',
+        title: 'Clientes · CRM Sánchez',
+        loadComponent: () => import('./features/customers/customers-list-page').then((m) => m.CustomersListPage),
+      },
+      {
+        path: 'clientes/nuevo',
+        title: 'Nuevo cliente · CRM Sánchez',
+        loadComponent: () => import('./features/customers/new-customer-page').then((m) => m.NewCustomerPage),
+      },
+      {
+        // Va después de "clientes/nuevo" para que "nuevo" no se tome como un id.
+        path: 'clientes/:id',
+        title: 'Cliente · CRM Sánchez',
+        loadComponent: () => import('./features/customers/detail/customer-detail-page').then((m) => m.CustomerDetailPage),
+      },
       comingSoon('tareas', 'Tareas'),
       comingSoon('ordenes', 'Órdenes'),
       comingSoon('webhooks', 'Webhooks'),

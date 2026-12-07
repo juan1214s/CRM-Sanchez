@@ -1,0 +1,40 @@
+<section class="rounded-2xl border border-line bg-surface p-[18px]" aria-labelledby="para-hoy">
+  <div class="mb-3 flex items-baseline justify-between">
+    <h2 id="para-hoy" class="font-display text-lg font-semibold">Para hoy</h2>
+    <a routerLink="/tareas" class="text-[13px] text-accent hover:text-accent-strong">Ver todas</a>
+  </div>
+
+  @if (failed()) {
+    <p role="alert" class="mb-2 text-[13px] text-danger">No pudimos completar la tarea. Intenta de nuevo.</p>
+  }
+
+  @if (tasks.isLoading() && !tasks.hasValue()) {
+    <p class="text-sm text-muted">Cargando…</p>
+  } @else if (tasks.error()) {
+    <p class="text-sm text-muted">No pudimos cargar las tareas.</p>
+  } @else {
+    <ul class="flex flex-col gap-3 text-sm">
+      @for (task of due(); track task.id) {
+        <li class="flex gap-2.5">
+          <input
+            type="checkbox"
+            class="mt-0.5 size-[18px] shrink-0 accent-ok"
+            [attr.aria-label]="'Completar: ' + task.title"
+            (change)="complete(task)"
+          />
+          <span class="min-w-0">
+            <a [routerLink]="['/clientes', task.customerId]" class="text-ink no-underline hover:underline">{{ task.title }}</a>
+            <span class="block text-xs" [class]="overdue(task) ? 'font-medium text-danger' : 'text-muted'">
+              {{ overdue(task) ? 'Vencida el ' + (task.dueAt | date: 'd MMM') : 'Hoy, ' + (task.dueAt | date: 'h:mm a') }}
+              @if (task.assignedTo) {
+                · {{ task.assignedTo }}
+              }
+            </span>
+          </span>
+        </li>
+      } @empty {
+        <li class="text-muted">Nada vence hoy.</li>
+      }
+    </ul>
+  }
+</section>

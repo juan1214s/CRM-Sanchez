@@ -1,0 +1,73 @@
+<section class="rounded-[20px] border border-line bg-surface p-[18px]" aria-labelledby="tareas-cliente">
+  <div class="mb-3 flex items-baseline justify-between">
+    <h2 id="tareas-cliente" class="font-display text-lg font-semibold">Tareas</h2>
+    <button
+      type="button"
+      class="cursor-pointer text-[13px] font-semibold text-accent hover:text-accent-strong"
+      [attr.aria-expanded]="creating()"
+      (click)="creating.set(!creating())"
+    >
+      {{ creating() ? 'Cerrar' : '+ Nueva' }}
+    </button>
+  </div>
+
+  @if (creating()) {
+    <form class="mb-4 flex flex-col gap-2.5 rounded-xl bg-ground p-3" [formGroup]="form" (ngSubmit)="create()" novalidate>
+      <label appLabel>
+        Qué hay que hacer
+        <input appField formControlName="title" [attr.maxlength]="limits.title" />
+      </label>
+      <label appLabel>
+        Para cuándo
+        <input appField type="datetime-local" formControlName="dueAt" />
+      </label>
+      <label appLabel>
+        Responsable
+        <input appField formControlName="assignedTo" placeholder="Nombre o email" [attr.maxlength]="limits.assignedTo" />
+      </label>
+      <button appButton type="submit" class="!h-10" [disabled]="busy() || !form.controls.title.value.trim()">Crear tarea</button>
+    </form>
+  }
+
+  @if (error()) {
+    <p role="alert" class="mb-2 text-[13px] text-danger">{{ error() }}</p>
+  }
+
+  @if (tasks.error()) {
+    <p class="text-sm text-muted">No pudimos cargar las tareas.</p>
+  } @else {
+    <ul class="flex flex-col gap-3 text-sm" [attr.aria-busy]="tasks.isLoading()">
+      @for (task of sorted(); track task.id) {
+        <li class="flex gap-2.5">
+          <input
+            type="checkbox"
+            class="mt-0.5 size-[18px] shrink-0 accent-ok"
+            [checked]="task.status === 'done'"
+            [disabled]="task.status === 'done' || busy()"
+            [attr.aria-label]="(task.status === 'done' ? 'Completada: ' : 'Completar: ') + task.title"
+            (change)="complete(task)"
+          />
+          <span class="min-w-0">
+            <span class="break-words" [class.text-muted]="task.status === 'done'" [class.line-through]="task.status === 'done'">{{ task.title }}</span>
+            <span class="block text-xs" [class]="overdue(task) ? 'font-medium text-danger' : 'text-muted'">
+              @if (task.status === 'done') {
+                Hecha el {{ task.completedAt | date: 'd MMM' }}
+              } @else if (task.dueAt) {
+                {{ overdue(task) ? 'Vencida: ' : 'Vence: ' }}{{ task.dueAt | date: 'd MMM, h:mm a' }}
+              } @else {
+                Sin fecha
+              }
+              @if (task.assignedTo) {
+                · {{ task.assignedTo }}
+              }
+            </span>
+          </span>
+        </li>
+      } @empty {
+        @if (!tasks.isLoading()) {
+          <li class="text-muted">Sin tareas.</li>
+        }
+      }
+    </ul>
+  }
+</section>
