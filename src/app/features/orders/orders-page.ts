@@ -11,14 +11,13 @@ import { MoneyPipe } from '../../shared/format/money-pipe';
 import { AppAlert } from '../../shared/ui/alert';
 import { AppButton } from '../../shared/ui/button';
 import { AppField, AppLabel } from '../../shared/ui/field';
+import { DATE_RANGES, toDateRange } from '../../shared/date-range';
 import {
-  DATE_RANGES,
   DateField,
   EXTRA_FILTER_KEYS,
   extraFilterCount,
   hasAnyFilter,
   toDateField,
-  toDateRange,
   toOrderSearch,
   toStatuses,
 } from './order-filters';

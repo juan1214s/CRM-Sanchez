@@ -82,13 +82,35 @@ export interface CustomerDetail {
 }
 
 /** Filtros de GET /api/customers. Todos opcionales; se combinan con Y. */
+/**
+ * Filtros de GET /api/customers, todos opcionales y combinados con Y (docs/api/clientes.md de la
+ * API). Los textos son parciales y sin distinguir mayúsculas; las fechas van en ISO 8601 con zona,
+ * from incluido y to excluido.
+ */
 export interface CustomerSearch {
+  /** Busca en email, nombre y apellido a la vez. */
   text?: string;
+  /** Búsqueda rápida: solo dígitos = id; con "@" = email; si no = apellido. */
+  q?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
   tag?: string;
   status?: CustomerStatus;
+  marketingConsent?: boolean;
   trackingKey?: string;
   trackingValue?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  updatedFrom?: string;
+  updatedTo?: string;
+  /** Última compra; un cliente sin órdenes no entra en ningún rango. */
+  lastOrderFrom?: string;
+  lastOrderTo?: string;
   minSpent?: number;
+  /** Un cliente sin compras gastó 0, así que entra con cualquier máximo. */
+  maxSpent?: number;
   page?: number;
   pageSize?: number;
 }
