@@ -21,7 +21,8 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
 /** Estados a los que no se puede volver: piden confirmación antes de aplicarlos. */
 export const FINAL_ORDER_STATUSES: readonly OrderStatus[] = ['cancelled', 'refunded'];
 
-export interface OrderSummary {
+/** Lo que comparten el listado (OrderSummaryResponse) y el detalle (OrderResponse). */
+interface OrderBase {
   id: number;
   customerId: number;
   externalId: string;
@@ -29,6 +30,18 @@ export interface OrderSummary {
   currency: string;
   total: number;
   placedAt: string;
+}
+
+/** Orden en el listado: suma la última modificación y quién compró, sin ítems. */
+export interface OrderSummary extends OrderBase {
+  /** Último cambio de la orden (por ejemplo, de estado). */
+  updatedAt: string;
+  /** Email actual del cliente, leído de customers al consultar. */
+  customerEmail: string;
+  /** Nombre y apellido actuales del cliente; null si no tiene ninguno. */
+  customerName: string | null;
+  /** El cliente fue borrado: la orden se sigue mostrando como venta real. */
+  customerDeleted: boolean;
 }
 
 export interface OrderItem {
@@ -39,7 +52,8 @@ export interface OrderItem {
   lineTotal: number;
 }
 
-export interface Order extends OrderSummary {
+/** Detalle de la orden (GET /api/orders/{id}). */
+export interface Order extends OrderBase {
   subtotal: number;
   tax: number;
   shippingCost: number;
@@ -48,9 +62,27 @@ export interface Order extends OrderSummary {
   items: OrderItem[];
 }
 
+/**
+ * Filtros de GET /api/orders, todos opcionales y combinados con Y. Los textos de cliente son
+ * parciales y sin distinguir mayúsculas; externalId y paymentReference son exactos. Las fechas
+ * van en ISO 8601 con zona: from incluido, to excluido.
+ */
 export interface OrderSearch {
+  /** Búsqueda rápida: solo dígitos = id del cliente; con "@" = email; si no = apellido. */
+  q?: string;
   customerId?: number;
-  status?: OrderStatus;
+  externalId?: string;
+  paymentReference?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  /** Uno o varios estados separados por coma, por ejemplo "paid,shipped". */
+  status?: string;
+  placedFrom?: string;
+  placedTo?: string;
+  updatedFrom?: string;
+  updatedTo?: string;
   page?: number;
   pageSize?: number;
 }
