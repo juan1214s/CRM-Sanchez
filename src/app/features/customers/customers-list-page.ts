@@ -13,9 +13,20 @@ import { AppAlert } from '../../shared/ui/alert';
 import { AppButton } from '../../shared/ui/button';
 import { AppField, AppLabel } from '../../shared/ui/field';
 import { avatarTone } from '../../shared/ui/avatar-tone';
-import { extraFilterCount, toCustomerSearch } from './customer-filters';
+import { DATE_RANGES, toDateRange } from '../../shared/date-range';
+import {
+  CUSTOMER_DATE_FIELDS,
+  EXTRA_FILTER_KEYS,
+  extraFilterCount,
+  hasAnyFilter,
+  toCustomerDateField,
+  toCustomerSearch,
+} from './customer-filters';
 import { LatestOrdersPanel } from './latest-orders-panel';
 import { TodayTasksPanel } from './today-tasks-panel';
+
+/** Lo que escribe la persona en el panel "Más filtros", antes de aplicarlo. */
+export type ExtraFilters = Record<(typeof EXTRA_FILTER_KEYS)[number], string>;
 
 interface StatusOption {
   label: string;
@@ -24,8 +35,10 @@ interface StatusOption {
 
 /**
  * Listado de clientes en tarjetas (GET /api/customers), con búsqueda, filtros y paginación.
+ * Los filtros son los mismos que los de Órdenes donde aplican: datos sueltos del cliente y rango
+ * de fechas (alta, modificación o última compra), más etiqueta, tracking, consentimiento y gasto.
  *
- * Los filtros viven en la URL (`/clientes?text=ana&status=blocked&page=2`) y llegan como
+ * Los filtros viven en la URL (`/clientes?text=ana&status=blocked&range=30d&page=2`) y llegan como
  * inputs gracias a withComponentInputBinding. Cambiar un filtro es navegar: así sobreviven a
  * una recarga, el botón "atrás" funciona y un enlace se puede compartir con el equipo.
  */
@@ -46,6 +59,16 @@ export class CustomersListPage implements OnDestroy {
   readonly trackingKey = input<string>();
   readonly trackingValue = input<string>();
   readonly minSpent = input<string>();
+  readonly maxSpent = input<string>();
+  readonly firstName = input<string>();
+  readonly lastName = input<string>();
+  readonly email = input<string>();
+  readonly phone = input<string>();
+  readonly consent = input<string>();
+  readonly dateField = input<string>();
+  readonly range = input<string>();
+  readonly from = input<string>();
+  readonly to = input<string>();
   readonly page = input<string>();
 
   protected readonly search = computed(() =>
@@ -56,6 +79,16 @@ export class CustomersListPage implements OnDestroy {
       trackingKey: this.trackingKey(),
       trackingValue: this.trackingValue(),
       minSpent: this.minSpent(),
+      maxSpent: this.maxSpent(),
+      firstName: this.firstName(),
+      lastName: this.lastName(),
+      email: this.email(),
+      phone: this.phone(),
+      consent: this.consent(),
+      dateField: this.dateField(),
+      range: this.range(),
+      from: this.from(),
+      to: this.to(),
       page: this.page(),
     }),
   );
@@ -74,6 +107,11 @@ export class CustomersListPage implements OnDestroy {
     this.customers.error() ? problemMessage(this.customers.error(), 'No pudimos cargar los clientes.') : null,
   );
   protected readonly extraCount = computed(() => extraFilterCount(this.search()));
+  protected readonly filtered = computed(() => hasAnyFilter(this.search()));
+  protected readonly selectedField = computed(() => toCustomerDateField(this.dateField()));
+  protected readonly selectedRange = computed(() => toDateRange(this.range()));
+  protected readonly dateFields = CUSTOMER_DATE_FIELDS;
+  protected readonly ranges = DATE_RANGES;
   /** El panel arranca abierto si la URL ya trae alguno de sus filtros. */
   protected readonly filtersOpen = linkedSignal(() => this.extraCount() > 0);
   /** Lo que la persona escribe en el buscador, antes de que se aplique a la URL. */
@@ -95,24 +133,34 @@ export class CustomersListPage implements OnDestroy {
   protected onType(value: string): void {
     this.draft.set(value);
     clearTimeout(this.typingTimer);
-    this.typingTimer = setTimeout(() => this.applyFilters({ text: value || null }, true), 300);
+    this.typingTimer = setTimeout(() => this.applyFilters({ text: value.trim() || null }, true), 300);
   }
 
   protected pickStatus(value: StatusOption['value']): void {
     this.applyFilters({ status: value || null });
   }
 
-  protected applyExtra(tag: string, trackingKey: string, trackingValue: string, minSpent: string): void {
-    this.applyFilters({
-      tag: tag || null,
-      trackingKey: trackingKey.trim() || null,
-      trackingValue: trackingValue.trim() || null,
-      minSpent: minSpent.trim() || null,
-    });
+  protected pickDateField(field: string): void {
+    const value = toCustomerDateField(field);
+    this.applyFilters({ dateField: value === 'created' ? null : value });
+  }
+
+  /** Al salir de "Personalizado" se borran sus días, para no dejar parámetros sin efecto en la URL. */
+  protected pickRange(value: string): void {
+    const range = toDateRange(value) ?? null;
+    this.applyFilters(range === 'custom' ? { range } : { range, from: null, to: null });
+  }
+
+  protected pickDays(from: string, to: string): void {
+    this.applyFilters({ range: 'custom', from: from || null, to: to || null });
+  }
+
+  protected applyExtra(values: ExtraFilters): void {
+    this.applyFilters(Object.fromEntries(EXTRA_FILTER_KEYS.map((key) => [key, values[key].trim() || null])));
   }
 
   protected clearExtra(): void {
-    this.applyFilters({ tag: null, trackingKey: null, trackingValue: null, minSpent: null });
+    this.applyFilters(Object.fromEntries(EXTRA_FILTER_KEYS.map((key) => [key, null])));
   }
 
   protected goToPage(page: number): void {

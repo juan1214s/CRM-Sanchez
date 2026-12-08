@@ -1,4 +1,5 @@
-import { extraFilterCount, hasAnyFilter, parseDay, toLocalIso, toOrderSearch, toStatuses } from './order-filters';
+import { parseDay, toLocalIso } from '../../shared/date-range';
+import { extraFilterCount, hasAnyFilter, toOrderSearch, toStatuses } from './order-filters';
 
 // Miércoles 10 de diciembre de 2026, 15:30 hora local.
 const NOW = new Date(2026, 11, 10, 15, 30);

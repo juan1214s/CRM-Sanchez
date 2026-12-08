@@ -24,6 +24,7 @@ El dashboard se construye por partes. Cada parte termina con `npm run verify` en
 - Nombres de cliente en tareas y órdenes resueltos con `CustomerNames`, una caché en memoria atada a la empresa de la sesión (la API solo devuelve `customerId`).
 - Las órdenes de la ficha y del panel "Últimas órdenes" ahora abren el detalle de la orden.
 - Filtros de órdenes (rama `feature/filtros-ordenes`, con la API de la misma rama): búsqueda rápida por id del cliente, email o apellido; varios estados a la vez; rango rápido o personalizado por fecha de compra o de modificación; panel con número de orden, id del pago, nombre, apellido, email y teléfono. Todo en la URL. La columna Cliente usa los datos que ahora trae cada orden, sin `CustomerNames`, y marca a los clientes borrados.
+- Filtros de clientes (rama `feature/filtros-clientes`, con la API de la misma rama): el buscador también encuentra por id; rango rápido o personalizado por fecha de alta, de modificación o de última compra; en "Más filtros", nombre, apellido, email, teléfono, consentimiento de marketing y gasto mínimo y máximo, además de etiqueta y tracking. Los rangos y la limpieza de textos se comparten con Órdenes (`shared/date-range.ts`, `shared/search-text.ts`).
 
 ## ✅ Parte 4. Administración
 

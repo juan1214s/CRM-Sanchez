@@ -83,6 +83,71 @@ describe('CustomersListPage', () => {
     expect(el().textContent).toContain('Ningún cliente coincide');
   });
 
+  it('manda los filtros nuevos: campos sueltos, consentimiento, gasto y rango de última compra', async () => {
+    const req = await load({
+      lastName: 'gómez',
+      phone: '300 123',
+      consent: 'yes',
+      minSpent: '100',
+      maxSpent: '500',
+      dateField: 'lastOrder',
+      range: 'custom',
+      to: '2026-09-01',
+    });
+    const params = req.request.params;
+    expect(params.get('lastName')).toBe('gómez');
+    expect(params.get('phone')).toBe('300 123');
+    expect(params.get('marketingConsent')).toBe('true');
+    expect(params.get('minSpent')).toBe('100');
+    expect(params.get('maxSpent')).toBe('500');
+    expect(params.get('lastOrderTo')).toMatch(/^2026-09-02T00:00:00[+-]\d{2}:\d{2}$/);
+    expect(params.has('lastOrderFrom')).toBe(false);
+    expect(params.has('createdTo')).toBe(false);
+    req.flush(paged([], 1, 12, 0));
+  });
+
+  it('el buscador con solo dígitos busca por id', async () => {
+    const req = await load({ text: '42' });
+    expect(req.request.params.toString()).toBe('q=42&page=1&pageSize=12');
+    req.flush(paged([], 1, 12, 0));
+  });
+
+  it('el panel aplica todos sus filtros y "Quitar filtros" los borra', async () => {
+    (await load({ firstName: 'ana' })).flush(paged([], 1, 12, 0));
+    await render();
+
+    const form = el().querySelector<HTMLFormElement>('#mas-filtros')!;
+    const field = (label: string) =>
+      [...form.querySelectorAll('label')].find((l) => l.textContent?.trim().startsWith(label))!.querySelector<HTMLInputElement | HTMLSelectElement>('input, select')!;
+    field('Gasto máximo').value = '300000';
+    field('Marketing').value = 'no';
+    form.dispatchEvent(new Event('submit'));
+
+    const last = navigate.mock.calls.at(-1)![1] as { queryParams: Record<string, unknown> };
+    expect(last.queryParams).toEqual(
+      expect.objectContaining({ firstName: 'ana', maxSpent: '300000', consent: 'no', minSpent: null, tag: null, page: null }),
+    );
+
+    [...el().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Quitar filtros')!.click();
+    const cleared = navigate.mock.calls.at(-1)![1] as { queryParams: Record<string, unknown> };
+    expect(Object.values(cleared.queryParams).every((v) => v === null)).toBe(true);
+  });
+
+  it('cambiar la fecha a filtrar y el rango navega y limpia los días del personalizado', async () => {
+    (await load()).flush(paged([], 1, 12, 0));
+    await render();
+
+    const pick = (label: string, value: string) => {
+      const select = el().querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`)!;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      return (navigate.mock.calls.at(-1)![1] as { queryParams: Record<string, unknown> }).queryParams;
+    };
+    expect(pick('Fecha a filtrar', 'lastOrder')).toEqual({ dateField: 'lastOrder', page: null });
+    expect(pick('Fecha a filtrar', 'created')).toEqual({ dateField: null, page: null });
+    expect(pick('Rango de fechas', '30d')).toEqual({ range: '30d', from: null, to: null, page: null });
+  });
+
   it('muestra el error de la API con la opción de reintentar', async () => {
     const { body, init } = problem(500, 'Error interno');
     (await load()).flush(body, init);

@@ -176,13 +176,17 @@ Registro de las decisiones que no son obvias leyendo el código: qué elegí, qu
 
 ---
 
-## Filtros de órdenes: rangos en la hora de quien mira
+## Filtros de órdenes y clientes: rangos en la hora de quien mira
 
 **Decisión.** Los rangos rápidos (Hoy, Últimos 7 días, Últimos 30 días, Este mes) y el personalizado se calculan en el navegador, en la hora local, y se mandan como `[desde, hasta)` en ISO 8601 con la zona (`2026-12-01T00:00:00-05:00`). La URL guarda el rango (`range=today`) y no las fechas.
 
 **Por qué.** "Hoy" es el día de quien mira, no el día en UTC: a las 8 p. m. en Bogotá ya es mañana en UTC, y un rango en UTC partiría el día. La API compara el instante, así que la zona viaja con la fecha. Guardar `range=today` y no las fechas hace que un enlace compartido signifique "hoy" el día que se abre. En el personalizado, el último día cuenta entero: el límite excluido es el día siguiente a las 00:00.
 
-**Validación en el front.** Como en Clientes, `toOrderSearch` ignora lo que la API rechazaría (estado desconocido, fecha inválida, rango invertido, teléfono sin dígitos, texto de más de 100 caracteres). Una URL editada a mano muestra resultados en vez de un error.
+**Una sola implementación.** El cálculo vive en `shared/date-range.ts` y la limpieza de textos y teléfonos en `shared/search-text.ts`; los usan `order-filters.ts` y `customer-filters.ts`. Clientes elige si el rango aplica a la fecha de alta, de modificación o de última compra; Órdenes, a la de compra o de modificación.
+
+**Validación en el front.** `toOrderSearch` y `toCustomerSearch` ignoran lo que la API rechazaría (estado desconocido, fecha inválida, rango de fechas o de gasto invertido, teléfono sin dígitos, consentimiento desconocido) y recortan los textos a los 100 caracteres que acepta la API. Una URL editada a mano muestra resultados en vez de un error.
+
+**El buscador de Clientes también busca por id.** Si lo escrito son solo dígitos, se manda como `q` (que la API interpreta como id) en vez de `text`. Así no hace falta un segundo buscador, y los enlaces viejos con `text=` siguen funcionando.
 
 ---
 

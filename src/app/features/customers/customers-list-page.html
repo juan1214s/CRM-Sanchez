@@ -13,9 +13,9 @@
         appField
         type="search"
         class="!h-[42px] flex-[1_1_260px] !rounded-full !bg-surface !px-[18px]"
-        aria-label="Buscar clientes por nombre o email"
-        placeholder="Buscar por nombre o email"
-        maxlength="200"
+        aria-label="Buscar clientes por nombre, email o id"
+        placeholder="Buscar por nombre, email o id"
+        maxlength="100"
         [value]="draft()"
         (input)="onType($any($event.target).value)"
       />
@@ -32,6 +32,27 @@
           </button>
         }
       </div>
+      <select
+        appField
+        class="!h-[42px] !w-auto !rounded-full !bg-surface"
+        aria-label="Fecha a filtrar"
+        (change)="pickDateField($any($event.target).value)"
+      >
+        @for (f of dateFields; track f.value) {
+          <option [value]="f.value" [selected]="selectedField() === f.value">{{ f.label }}</option>
+        }
+      </select>
+      <select
+        appField
+        class="!h-[42px] !w-auto !rounded-full !bg-surface"
+        aria-label="Rango de fechas"
+        (change)="pickRange($any($event.target).value)"
+      >
+        <option value="" [selected]="!selectedRange()">Cualquier fecha</option>
+        @for (r of ranges; track r.value) {
+          <option [value]="r.value" [selected]="selectedRange() === r.value">{{ r.label }}</option>
+        }
+      </select>
       <button
         type="button"
         class="h-[42px] cursor-pointer rounded-full border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-sand"
@@ -46,12 +67,63 @@
       </button>
     </div>
 
+    @if (selectedRange() === 'custom') {
+      <form
+        class="flex flex-wrap items-end gap-3"
+        aria-label="Rango personalizado"
+        (submit)="$event.preventDefault(); pickDays(dayFrom.value, dayTo.value)"
+      >
+        <label appLabel>
+          Desde
+          <input appField #dayFrom type="date" [value]="from() ?? ''" />
+        </label>
+        <label appLabel>
+          Hasta (incluido)
+          <input appField #dayTo type="date" [value]="to() ?? ''" />
+        </label>
+        <button appButton type="submit" class="!h-[46px]">Aplicar fechas</button>
+        @if (selectedField() === 'lastOrder') {
+          <span class="text-xs text-muted">Solo "Hasta" muestra quién dejó de comprar. Los clientes sin órdenes no entran.</span>
+        }
+      </form>
+    }
+
     @if (filtersOpen()) {
       <form
         id="mas-filtros"
         class="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4"
-        (submit)="$event.preventDefault(); applyExtra(tagSel.value, trackKey.value, trackValue.value, spent.value)"
+        (submit)="
+          $event.preventDefault();
+          applyExtra({
+            tag: tagSel.value,
+            trackingKey: trackKey.value,
+            trackingValue: trackValue.value,
+            minSpent: spent.value,
+            maxSpent: spentMax.value,
+            firstName: fFirst.value,
+            lastName: fLast.value,
+            email: fEmail.value,
+            phone: fPhone.value,
+            consent: fConsent.value,
+          })
+        "
       >
+        <label appLabel>
+          Nombre
+          <input appField #fFirst maxlength="100" [value]="search().firstName ?? ''" />
+        </label>
+        <label appLabel>
+          Apellido
+          <input appField #fLast maxlength="100" [value]="search().lastName ?? ''" />
+        </label>
+        <label appLabel>
+          Email
+          <input appField #fEmail maxlength="100" [value]="search().email ?? ''" />
+        </label>
+        <label appLabel>
+          Teléfono
+          <input appField #fPhone type="tel" maxlength="100" [value]="search().phone ?? ''" />
+        </label>
         <label appLabel>
           Etiqueta
           <select appField #tagSel>
@@ -70,15 +142,27 @@
           <input appField #trackValue placeholder="instagram" maxlength="500" [value]="search().trackingValue ?? ''" />
         </label>
         <label appLabel>
+          Marketing
+          <select appField #fConsent>
+            <option value="" [selected]="search().marketingConsent === undefined">Cualquiera</option>
+            <option value="yes" [selected]="search().marketingConsent === true">Acepta</option>
+            <option value="no" [selected]="search().marketingConsent === false">No acepta</option>
+          </select>
+        </label>
+        <label appLabel>
           Gasto mínimo
           <input appField #spent type="number" min="0" step="1" inputmode="numeric" [value]="search().minSpent ?? ''" />
+        </label>
+        <label appLabel>
+          Gasto máximo
+          <input appField #spentMax type="number" min="0" step="1" inputmode="numeric" [value]="search().maxSpent ?? ''" />
         </label>
         <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-4">
           <button appButton type="submit" class="!h-10">Aplicar filtros</button>
           @if (extraCount() > 0) {
             <button appButton variant="quiet" type="button" class="!h-10" (click)="clearExtra()">Quitar filtros</button>
           }
-          <span class="text-xs text-muted">El tracking filtra por la pareja exacta: clave y valor.</span>
+          <span class="text-xs text-muted">El tracking filtra por la pareja exacta: clave y valor. Nombre, apellido y email pueden ser parciales.</span>
         </div>
       </form>
     }
@@ -130,7 +214,7 @@
           </a>
         } @empty {
           <div class="col-span-full rounded-2xl border border-dashed border-line-strong p-10 text-center">
-            @if (page.total === 0 && !search().text && !search().status && extraCount() === 0 && search().page === 1) {
+            @if (page.total === 0 && !filtered() && search().page === 1) {
               <p class="font-display text-xl font-semibold">Todavía no hay clientes</p>
               <p class="mt-1 text-sm text-muted">Crea el primero o conecta tu tienda con una API key.</p>
             } @else {
