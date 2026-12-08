@@ -8,7 +8,7 @@ Igual que la API, es un proyecto de portafolio: cada decisión está explicada e
 
 - **Sesión por cookie HttpOnly.** El front nunca ve ni guarda un token: la cookie `crm_session` la pone la API y el navegador la envía sola. Al recargar se pregunta a `GET /api/me`.
 - **Clientes.** Listado en tarjetas con búsqueda y filtros que viven en la URL, alta con origen y consentimiento, y una ficha con línea de tiempo, notas, órdenes, tareas, direcciones y etiquetas.
-- **Tareas y órdenes.** Pendientes agrupadas por vencimiento, alta con buscador de cliente, listado de órdenes por estado y detalle con productos, totales y cambios de estado.
+- **Tareas y órdenes.** Pendientes agrupadas por vencimiento, alta con buscador de cliente, listado de órdenes con búsqueda, varios estados, rango de fechas y filtros por número, pago y datos del cliente, y detalle con productos, totales y cambios de estado.
 - **Administración.** Webhooks con su historial de entregas, equipo (invitar, roles, desactivar, restablecer acceso) y API keys. Los secretos se muestran una sola vez.
 - **Roles.** Un `member` no ve Webhooks, Equipo ni API keys; un `admin` sí. La API vuelve a comprobarlo en cada petición.
 - **Invitaciones por enlace.** El token viaja en el fragmento (`/invitacion#inv_…`), que el navegador nunca envía al servidor, y se borra de la barra de direcciones al leerlo.

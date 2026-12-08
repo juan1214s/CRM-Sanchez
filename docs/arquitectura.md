@@ -57,7 +57,7 @@ En la ficha de un cliente, la página guarda la ficha en un signal y cada bloque
 
 ## Estado
 
-No hay librería de estado. Cada pantalla guarda lo suyo en signals, y lo compartido vive en servicios `providedIn: 'root'` que exponen signals de solo lectura: la sesión (`AuthSession`) y los nombres de cliente que muestran Tareas y Órdenes (`CustomerNames`, una petición por cliente, compartida por todas las filas que lo muestran).
+No hay librería de estado. Cada pantalla guarda lo suyo en signals, y lo compartido vive en servicios `providedIn: 'root'` que exponen signals de solo lectura: la sesión (`AuthSession`) y los nombres de cliente que muestran Tareas y el detalle de una orden (`CustomerNames`, una petición por cliente, compartida por todas las filas que lo muestran; el listado de órdenes ya recibe el nombre en cada orden).
 
 Nada se guarda en el almacenamiento del navegador: ver [`seguridad.md`](seguridad.md).
 
