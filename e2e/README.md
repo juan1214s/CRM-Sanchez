@@ -10,6 +10,7 @@ Prueban el dashboard como lo usa una persona: el **build de producción**, con l
 | `clientes.spec.ts` | Alta con origen y consentimiento, etiqueta y nota que aparecen en la línea de tiempo. La búsqueda vive en la URL. Un nombre con HTML se muestra como texto y no ejecuta nada. Un cliente de otra empresa se ve como inexistente. |
 | `roles.spec.ts` | Un member invitado desde Equipo no ve ni abre API keys, Equipo ni Webhooks, y la API le responde 403. Desactivar a alguien lo saca en su siguiente petición. |
 | `administracion.spec.ts` | Una API key creada en el dashboard abre la API, no puede gestionar webhooks, no vuelve a mostrarse y deja de servir al revocarla. Una key de solo lectura no escribe. Un webhook rechaza `http://`, muestra su secreto y registra la entrega de un cliente nuevo. |
+| `ordenes.spec.ts` | Filtrar por varios estados, por la búsqueda rápida, por número de orden y por rango de fechas; los filtros quedan en la URL y sobreviven a una recarga. Las órdenes de un cliente borrado siguen apareciendo, marcadas y sin enlace. |
 | `csp.spec.ts` | `index.html` sale con los encabezados de `docs/seguridad.md`. La CSP bloquea un script inyectado. Todas las pantallas se pintan sin violaciones de CSP y con las fuentes propias. |
 
 Además, **cualquier** error de consola o excepción de la página hace fallar la prueba en curso (`consoleGuard` en `support.ts`). Así una violación de CSP o un error de Angular no pasan desapercibidos aunque la prueba no los busque.

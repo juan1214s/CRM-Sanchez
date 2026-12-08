@@ -4,13 +4,76 @@
     <p class="mt-1 text-sm text-muted">Las compras que tu tienda registra en el CRM.</p>
   </div>
 
+  <div class="flex flex-wrap items-center gap-2.5">
+    <input
+      appField
+      type="search"
+      class="!h-[42px] flex-[1_1_260px] !rounded-full !bg-surface !px-[18px]"
+      aria-label="Buscar órdenes por id del cliente, email o apellido"
+      placeholder="Id del cliente, email o apellido"
+      maxlength="100"
+      [value]="draft()"
+      (input)="onType($any($event.target).value)"
+    />
+    <select
+      appField
+      class="!h-[42px] !w-auto !rounded-full !bg-surface"
+      aria-label="Fecha a filtrar"
+      (change)="pickDateField($any($event.target).value)"
+    >
+      <option value="placed" [selected]="selectedField() === 'placed'">Fecha de compra</option>
+      <option value="updated" [selected]="selectedField() === 'updated'">Fecha de modificación</option>
+    </select>
+    <select
+      appField
+      class="!h-[42px] !w-auto !rounded-full !bg-surface"
+      aria-label="Rango de fechas"
+      (change)="pickRange($any($event.target).value)"
+    >
+      <option value="" [selected]="!selectedRange()">Cualquier fecha</option>
+      @for (r of ranges; track r.value) {
+        <option [value]="r.value" [selected]="selectedRange() === r.value">{{ r.label }}</option>
+      }
+    </select>
+    <button
+      type="button"
+      class="h-[42px] cursor-pointer rounded-full border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-sand"
+      [attr.aria-expanded]="filtersOpen()"
+      aria-controls="mas-filtros"
+      (click)="filtersOpen.set(!filtersOpen())"
+    >
+      Más filtros
+      @if (extraCount() > 0) {
+        <span class="ml-1 rounded-full bg-ink px-2 py-0.5 text-[11px] text-surface">{{ extraCount() }}</span>
+      }
+    </button>
+  </div>
+
+  @if (selectedRange() === 'custom') {
+    <form
+      class="flex flex-wrap items-end gap-3"
+      aria-label="Rango personalizado"
+      (submit)="$event.preventDefault(); pickDays(dayFrom.value, dayTo.value)"
+    >
+      <label appLabel>
+        Desde
+        <input appField #dayFrom type="date" [value]="from() ?? ''" />
+      </label>
+      <label appLabel>
+        Hasta (incluido)
+        <input appField #dayTo type="date" [value]="to() ?? ''" />
+      </label>
+      <button appButton type="submit" class="!h-[46px]">Aplicar fechas</button>
+    </form>
+  }
+
   <div role="group" aria-label="Estado" class="flex flex-wrap gap-1.5">
     <button
       type="button"
       class="h-[34px] cursor-pointer rounded-full border px-3.5 text-[13px] font-semibold"
-      [class]="!statusFilter() ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface text-ink hover:bg-sand'"
-      [attr.aria-pressed]="!statusFilter()"
-      (click)="pickStatus(null)"
+      [class]="selectedStatuses().length === 0 ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface text-ink hover:bg-sand'"
+      [attr.aria-pressed]="selectedStatuses().length === 0"
+      (click)="toggleStatus(null)"
     >
       Todas
     </button>
@@ -18,14 +81,70 @@
       <button
         type="button"
         class="h-[34px] cursor-pointer rounded-full border px-3.5 text-[13px] font-semibold"
-        [class]="statusFilter() === s ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface text-ink hover:bg-sand'"
-        [attr.aria-pressed]="statusFilter() === s"
-        (click)="pickStatus(s)"
+        [class]="selectedStatuses().includes(s) ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface text-ink hover:bg-sand'"
+        [attr.aria-pressed]="selectedStatuses().includes(s)"
+        (click)="toggleStatus(s)"
       >
         {{ label[s] }}
       </button>
     }
   </div>
+
+  @if (filtersOpen()) {
+    <form
+      id="mas-filtros"
+      class="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3"
+      (submit)="
+        $event.preventDefault();
+        applyExtra({
+          externalId: fExternal.value,
+          paymentReference: fPayment.value,
+          firstName: fFirst.value,
+          lastName: fLast.value,
+          email: fEmail.value,
+          phone: fPhone.value,
+        })
+      "
+    >
+      <fieldset class="contents">
+        <legend class="sr-only">Orden</legend>
+        <label appLabel>
+          Número de orden
+          <input appField #fExternal placeholder="SHOP-10045" maxlength="100" [value]="search().externalId ?? ''" />
+        </label>
+        <label appLabel>
+          Id del pago
+          <input appField #fPayment placeholder="pay_8f2k1" maxlength="100" [value]="search().paymentReference ?? ''" />
+        </label>
+      </fieldset>
+      <fieldset class="contents">
+        <legend class="sr-only">Cliente</legend>
+        <label appLabel>
+          Nombre del cliente
+          <input appField #fFirst maxlength="100" [value]="search().firstName ?? ''" />
+        </label>
+        <label appLabel>
+          Apellido del cliente
+          <input appField #fLast maxlength="100" [value]="search().lastName ?? ''" />
+        </label>
+        <label appLabel>
+          Email del cliente
+          <input appField #fEmail maxlength="100" [value]="search().email ?? ''" />
+        </label>
+        <label appLabel>
+          Teléfono del cliente
+          <input appField #fPhone type="tel" maxlength="100" [value]="search().phone ?? ''" />
+        </label>
+      </fieldset>
+      <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-3">
+        <button appButton type="submit" class="!h-10">Aplicar filtros</button>
+        @if (extraCount() > 0) {
+          <button appButton variant="quiet" type="button" class="!h-10" (click)="clearExtra()">Quitar filtros</button>
+        }
+        <span class="text-xs text-muted">Número de orden e id del pago deben ser exactos; los datos del cliente pueden ser parciales.</span>
+      </div>
+    </form>
+  }
 
   @if (error()) {
     <app-alert>
@@ -35,13 +154,14 @@
   }
 
   <section class="overflow-x-auto rounded-[20px] border border-line bg-surface" [attr.aria-busy]="orders.isLoading()">
-    <table class="w-full min-w-[640px] text-left text-sm">
-      <caption class="sr-only">Órdenes{{ statusFilter() ? ' ' + label[statusFilter()!].toLowerCase() + 's' : '' }}</caption>
+    <table class="w-full min-w-[760px] text-left text-sm">
+      <caption class="sr-only">Órdenes{{ filtered() ? ' filtradas' : '' }}</caption>
       <thead class="border-b border-line text-xs text-muted">
         <tr>
           <th scope="col" class="px-5 py-3 font-medium">Orden</th>
           <th scope="col" class="px-5 py-3 font-medium">Cliente</th>
-          <th scope="col" class="px-5 py-3 font-medium">Fecha</th>
+          <th scope="col" class="px-5 py-3 font-medium">Compra</th>
+          <th scope="col" class="px-5 py-3 font-medium">Modificada</th>
           <th scope="col" class="px-5 py-3 font-medium">Estado</th>
           <th scope="col" class="px-5 py-3 text-right font-medium">Total</th>
         </tr>
@@ -53,8 +173,18 @@
               <td class="px-5 py-3 font-medium">
                 <a [routerLink]="['/ordenes', o.id]" class="text-ink hover:underline">{{ o.externalId }}</a>
               </td>
-              <td class="px-5 py-3"><app-customer-link [customerId]="o.customerId" /></td>
+              <td class="max-w-[260px] px-5 py-3">
+                @if (o.customerDeleted) {
+                  <div class="truncate text-muted">{{ o.customerName ?? o.customerEmail }} <span class="text-xs">(eliminado)</span></div>
+                } @else {
+                  <a [routerLink]="['/clientes', o.customerId]" class="block truncate text-ink hover:underline">{{ o.customerName ?? o.customerEmail }}</a>
+                }
+                @if (o.customerName) {
+                  <div class="truncate text-xs text-muted">{{ o.customerEmail }}</div>
+                }
+              </td>
               <td class="px-5 py-3 text-soft">{{ o.placedAt | date: 'd MMM y' }}</td>
+              <td class="px-5 py-3 text-soft">{{ o.updatedAt | date: 'd MMM y, HH:mm' }}</td>
               <td class="px-5 py-3">
                 <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" [class]="tone[o.status]">{{ label[o.status] }}</span>
               </td>
@@ -62,14 +192,14 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="px-5 py-10 text-center text-muted">
-                {{ statusFilter() ? 'No hay órdenes en este estado.' : 'Todavía no hay órdenes. Llegan cuando tu tienda las envía con su API key.' }}
+              <td colspan="6" class="px-5 py-10 text-center text-muted">
+                {{ filtered() ? 'Ninguna orden coincide con los filtros.' : 'Todavía no hay órdenes. Llegan cuando tu tienda las envía con su API key.' }}
               </td>
             </tr>
           }
         } @else if (orders.isLoading()) {
           <tr>
-            <td colspan="5" class="px-5 py-10 text-center text-muted">Cargando…</td>
+            <td colspan="6" class="px-5 py-10 text-center text-muted">Cargando…</td>
           </tr>
         }
       </tbody>

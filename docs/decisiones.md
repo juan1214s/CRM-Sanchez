@@ -164,13 +164,25 @@ Registro de las decisiones que no son obvias leyendo el código: qué elegí, qu
 
 ## Nombres de cliente con una caché atada a la empresa
 
-**Decisión.** Tareas y órdenes solo traen `customerId`. `CustomerNames` pide cada cliente una vez (`GET /api/customers/{id}`) y todas las filas que lo muestran leen el mismo signal. Guarda el id de la empresa dueña de la caché y la vacía si la sesión pasa a ser de otra empresa.
+> **Actualización (filtros de órdenes).** El listado de órdenes ya no usa esta caché: la API agregó `customerName`, `customerEmail` y `customerDeleted` a cada orden (campos nuevos, sin romper el contrato de las tiendas). Una página de órdenes es una sola petición. Tareas y el detalle de la orden la siguen usando.
+
+**Decisión.** Tareas y órdenes solo traían `customerId`. `CustomerNames` pide cada cliente una vez (`GET /api/customers/{id}`) y todas las filas que lo muestran leen el mismo signal. Guarda el id de la empresa dueña de la caché y la vacía si la sesión pasa a ser de otra empresa.
 
 **Por qué.** Una página de 20 órdenes suele tener pocos clientes distintos: son pocas peticiones, y la segunda visita no pide nada.
 
 **Descartado.** Agregar el nombre del cliente a las respuestas de tareas y órdenes en la API. Sería lo más eficiente, pero cambia contratos que ya usan las tiendas; queda como mejora si la cantidad de peticiones se nota.
 
 **Trampa evitada.** Cerrar sesión no recarga la página, y los ids de cliente son globales. Sin atar la caché a la empresa, alguien que entra después en la misma pestaña vería el nombre del cliente 7 de la empresa anterior.
+
+---
+
+## Filtros de órdenes: rangos en la hora de quien mira
+
+**Decisión.** Los rangos rápidos (Hoy, Últimos 7 días, Últimos 30 días, Este mes) y el personalizado se calculan en el navegador, en la hora local, y se mandan como `[desde, hasta)` en ISO 8601 con la zona (`2026-12-01T00:00:00-05:00`). La URL guarda el rango (`range=today`) y no las fechas.
+
+**Por qué.** "Hoy" es el día de quien mira, no el día en UTC: a las 8 p. m. en Bogotá ya es mañana en UTC, y un rango en UTC partiría el día. La API compara el instante, así que la zona viaja con la fecha. Guardar `range=today` y no las fechas hace que un enlace compartido signifique "hoy" el día que se abre. En el personalizado, el último día cuenta entero: el límite excluido es el día siguiente a las 00:00.
+
+**Validación en el front.** Como en Clientes, `toOrderSearch` ignora lo que la API rechazaría (estado desconocido, fecha inválida, rango invertido, teléfono sin dígitos, texto de más de 100 caracteres). Una URL editada a mano muestra resultados en vez de un error.
 
 ---
 
